@@ -149,6 +149,8 @@ a {color:inherit; text-underline-offset:3px}
 .flipped .q-main::before {content:"Changed premise"; display:block; border-bottom:2px solid var(--chip); padding-bottom:7px; color:var(--chip); font:400 clamp(10px,.85vw,15px)/1.2 var(--mono); letter-spacing:.12em; text-transform:uppercase}
 .flipped .plate-field {background:var(--deep)}
 .flipped .plate-field::before {z-index:1; border-color:var(--chip); opacity:.35}
+.flipped .plate-photo {z-index:1; box-shadow:-10px 10px 0 var(--chip)}
+.flipped .field-canvas {z-index:0; pointer-events:none}
 .flipped .reg {border-color:var(--chip)}
 .field-canvas {position:absolute; inset:0; display:block; width:100%; height:100%}
 .motion-toggle {position:absolute; z-index:2; right:clamp(20px,3vw,45px); bottom:clamp(17px,3.8vh,42px); display:flex; align-items:center; gap:7px; padding:8px 11px; border:1px solid #ffffff66; border-radius:3px; background:#10221ee8; color:#faf8ee; font:400 11px/1.2 var(--mono)}
@@ -208,7 +210,7 @@ a {color:inherit; text-underline-offset:3px}
 .drawer-prompt {font:400 15px/1.4 var(--sans);color:var(--muted);margin-top:19px}
 #stage .enter .cover-titles,#stage .enter .q-main,#stage .enter .index-intro,#stage .enter .finish-copy .page-title {animation:inkIn .46s cubic-bezier(.2,.7,.15,1) both}
 #stage .enter .cover-art img {animation:imageIn .9s cubic-bezier(.2,.7,.16,1) both}
-#stage .enter .plate-photo {animation:cutIn .48s cubic-bezier(.2,.68,.18,1) both}
+#stage .enter:not(.flipped) .plate-photo {animation:cutIn .48s cubic-bezier(.2,.68,.18,1) both}
 #stage .flipped.enter .field-canvas {animation:fieldIn .55s ease-out both}
 #stage .enter .room-card {animation:inkIn .4s cubic-bezier(.2,.7,.15,1) both;animation-delay:calc(var(--order)*45ms)}
 @keyframes inkIn {from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
@@ -268,6 +270,8 @@ a {color:inherit; text-underline-offset:3px}
   .room-label {font-size:9px;gap:7px}.sep-line {width:15px}.dot {width:8px;height:8px}
   .plate-field {min-height:195px;height:clamp(195px,32svh,300px)}
   .plate-photo {width:min(53%,27svh);box-shadow:6px 6px 0 var(--chip)}
+  .flipped .plate-photo {box-shadow:-6px 6px 0 var(--chip)}
+  .flipped .motion-toggle {right:12px; bottom:12px; width:36px; height:36px; justify-content:center; padding:0; font-size:0; gap:0}
   .plate-field::before {inset:8% 5%}.plate-field .reg {display:none}
   .flipped .q-main h1 {font-size:clamp(36px,8.6vw,53px)}
   .flipped .q-main::before {font-size:9px}
@@ -879,7 +883,7 @@ function questionPage(i, flip = false, print = false) {
   const actions = print ? '<div class="print-caption">' + (flip ? 'Take a second position' : 'Take a position before the page turns') + '</div>' :
     '<div class="action-row">' + actionButton("premise", (flip ? 'Original question' : 'Change the premise') + ' ' + arrow(flip ? '↶':'↻'), "action") +
     actionButton("angles","Two perspectives") + '</div>';
-  const plate = flip ? fieldMarkup("premise",i,print) :
+  const plate = (flip ? fieldMarkup("premise",i,print) : "") +
     '<div class="plate-photo">' + picture(art[room.key + i%4],q.art) + '</div>';
   return '<section class="' + klass + '" style="' + roomVars(room) + '"><div class="q-copy">' +
     '<div class="room-label"><i class="dot" aria-hidden="true"></i><span>' + esc(room.name) + '</span><i class="sep-line" aria-hidden="true"></i><span>' + esc(q.label) + '</span></div>' +
@@ -1264,7 +1268,8 @@ const premiseShapes = {work:drawRibbon, care:drawBraid, rights:drawRefraction, l
 
 function drawPremise(ctx, index, time, width, height) {
   const room = roomFor(index), variant = index % 4;
-  const unit = Math.min(width * .415, height * .395);
+  // Let the curves extend beyond the foreground photograph into the margins.
+  const unit = Math.min(width * .65, height * .64);
   ctx.fillStyle = room.deep;
   ctx.fillRect(0, 0, width, height);
   const shade = ctx.createRadialGradient(width * .46, height * .42, unit * .2,
@@ -1274,7 +1279,7 @@ function drawPremise(ctx, index, time, width, height) {
   ctx.fillStyle = shade;
   ctx.fillRect(0, 0, width, height);
   ctx.save();
-  ctx.translate(width / 2, height / 2);
+  ctx.translate(width * .52, height * .48);
   ctx.scale(unit, unit);
   ctx.rotate(-.27 + variant * .13 + .055 * Math.sin(time * .7));
   const azimuth = .31 + variant * .13 + .37 * Math.sin(time * .74 + variant);
@@ -1293,6 +1298,7 @@ function drawPremise(ctx, index, time, width, height) {
   ink.addColorStop(.68, room.color);
   ink.addColorStop(1, room.wash);
   ctx.strokeStyle = ink;
+  ctx.globalAlpha = .65;
   ctx.lineWidth = Math.max(.8, unit * .0035) / unit;
   ctx.lineJoin = "round";
   premiseShapes[room.key](ctx, variant, time, project, room.color);
@@ -1310,13 +1316,8 @@ function fieldMarkup(series, index, print) {
 function drawField(canvas, phase) {
   const ctx = canvas.getContext("2d");
   if (!ctx) {
-    const figure = canvas.parentElement;
-    figure.querySelector(".motion-toggle")?.remove();
-    if (canvas.dataset.series === "premise") {
-      const index = Number(canvas.dataset.index);
-      canvas.outerHTML = '<div class="plate-photo">' +
-        picture(art[roomFor(index).key + index % 4], questions[index].art) + '</div>';
-    }
+    canvas.parentElement.querySelector(".motion-toggle")?.remove();
+    canvas.remove();
     return false;
   }
   const draw = canvas.dataset.series === "premise" ? drawPremise : drawWaves;
