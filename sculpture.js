@@ -4,8 +4,15 @@
   let canvas = document.querySelector('#scene');
   let gl;
   const theme = getComputedStyle(document.documentElement);
-  const burgundy = theme.getPropertyValue('--amc-red').trim();
-  const accent = theme.getPropertyValue('--accent').trim();
+  // WebKit can start this deferred script before site.css is available.
+  // Keep both renderers on the AMC palette, even on a cold load.
+  function themeColor(name, fallback) {
+    const value = theme.getPropertyValue(name).trim();
+    // The shader normalizes the three hex channels by their brightest value.
+    return /^#[0-9a-f]{6}$/i.test(value) && value !== '#000000' ? value : fallback;
+  }
+  const burgundy = themeColor('--amc-red', '#8f254b');
+  const accent = themeColor('--accent', '#e95f85');
   const clamp = x => Math.max(0, Math.min(1, x));
   const mix = (a,b,t) => a + (b-a)*t;
   const smooth = t => t*t*(3-2*t);
@@ -2159,7 +2166,9 @@
           }
           if(to===3) fade*=1-t*clamp((Math.abs(b[i+1])-1)*2);
           if(cardiac && m[i+3]>1) fade*=mix(1,.12+.73*smooth(clamp((z+.38)/.54)),cardiac);
-          const hot=mind>.4||m[i+3]>1;
+          // Show the cortical wave even when reduced motion holds the paths still.
+          const hot=mind>.4 || m[i+3]>1 || (m===models.brain &&
+            Math.cos(11*px+9*py+6*pz-1.9*clock+3*Math.sin(5*py+clock*.23))>.9);
           ctx.fillStyle=hot ? (light>.6 ? accent : burgundy) : light>.6 ? '#b5d9ff' : '#6499ee';
           ctx.globalAlpha=clamp(alpha*fade*(.12+light*.91)*visible**1.42*(.64+.48*z));
           ctx.fillRect(x+scale*(u*cr-w*sr),y-scale*(u*sr+w*cr),size,size);
@@ -2227,6 +2236,9 @@
     }
     const dt=Math.min((now-previous)/1000,.064);
     previous=now;
+    // WebKit can present the previous WebGL frame when animation stops.
+    // Draw the settled pose once more after a model loads or the view changes.
+    const settle = !playing && gl && dirty;
     dirty=false;
     if(playing){
       clock+=dt;
@@ -2288,7 +2300,7 @@
       renderer.draw(scene,4,4,0,alpha*clamp((1.24-stage)/.24)*mix(.55,.93,glow),clamp(1-stage));
     }
     renderer.finish?.(glow);
-    if(playing) frame=requestAnimationFrame(loop);
+    if(playing || settle) frame=requestAnimationFrame(loop);
   }
   function motion(enabled){
     playing=enabled;
