@@ -1,0 +1,10 @@
+Infinite, 3D Head Scan by Lee Perry-Smith / Infinite-Realities
+https://github.com/mrdoob/three.js/tree/r182/examples/models/gltf/LeePerrySmith
+https://raw.githubusercontent.com/mrdoob/three.js/r182/examples/models/gltf/LeePerrySmith/LeePerrySmith_License.txt
+
+Creative Commons Attribution 3.0 Unported (CC BY 3.0)
+https://creativecommons.org/licenses/by/3.0/
+
+AIMIG fitted radial profiles to the scan. The browser generates the head
+from these curves and adds particle lighting, motion and a separately
+sourced brain sculpture.

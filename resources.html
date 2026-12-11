@@ -1,1061 +1,533 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>AIMIG — AI Tools & Resources</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet"/>
-
-  <style>
-    /* =============================================
-       CSS VARIABLES — the color palette and fonts
-       Think of these like global settings. Change
-       one variable and it updates everywhere.
-    ============================================= */
-    :root {
-      --bg:        #050505;
-      --bg2:       #0a0a0a;
-      --bg3:       #111111;
-      --accent:    #C8102E;
-      --accent2:   #A20000;
-      --glow:      rgba(200, 16, 46, 0.15);
-      --text:      #e0e0e0;
-      --muted:     #888888;
-      --border:    rgba(255, 255, 255, 0.08);
-      --font-head: 'Inter', sans-serif;
-      --font-body: 'Space Mono', monospace;
-    }
-
-    /* =============================================
-       RESET & BASE STYLES
-       Browsers have default styles we need to
-       clear so everything looks consistent.
-    ============================================= */
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: var(--font-body);
-      font-size: 16px;
-      line-height: 1.7;
-      overflow-x: hidden;
-    }
-
-    /* =============================================
-       BACKGROUND GRID EFFECT
-       Creates the subtle drafting grid texture
-       in the background.
-    ============================================= */
-    body::before {
-      content: '';
-      position: fixed;
-      inset: 0;
-      background-image:
-        linear-gradient(var(--border) 1px, transparent 1px),
-        linear-gradient(90deg, var(--border) 1px, transparent 1px);
-      background-size: 40px 40px;
-      opacity: 0.5;
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    /* =============================================
-       NAVIGATION BAR
-       Fixed to the top so it stays visible as
-       you scroll. backdrop-filter creates the
-       frosted glass blur effect.
-    ============================================= */
-    nav {
-      position: fixed;
-      top: 0; left: 0; right: 0;
-      z-index: 100;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 1.2rem 4rem;
-      background: rgba(5, 8, 16, 0.85);
-      backdrop-filter: blur(20px);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .nav-logo {
-      font-family: var(--font-head);
-      font-weight: 700;
-      font-size: 1.1rem;
-      letter-spacing: 0.1em;
-      color: var(--text);
-      text-decoration: none;
-    }
-
-    a.nav-logo:hover {
-      color: var(--accent);
-    }
-
-    .nav-links {
-      display: flex;
-      gap: 2.5rem;
-      list-style: none;
-    }
-
-    /* The 'a' selector targets all link elements */
-    .nav-links a {
-      color: var(--muted);
-      text-decoration: none;
-      font-size: 0.85rem;
-      font-weight: 500;
-      letter-spacing: 0.1em;
-      transition: color 0.2s ease;
-      position: relative;
-    }
-
-    .nav-links a:hover {
-      color: var(--accent);
-    }
-
-    /* =============================================
-       HERO SECTION
-       The first thing visitors see. Full viewport
-       height, centered content.
-    ============================================= */
-    .hero {
-      position: relative;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      padding: 8rem 2rem 4rem;
-      overflow: hidden;
-      z-index: 1;
-    }
-
-    .hero-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      background: var(--bg3);
-      border: 1px solid var(--border);
-      padding: 0.4rem 1.2rem;
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--accent);
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      margin-bottom: 2rem;
-    }
-
-    .hero h1 {
-      font-family: var(--font-head);
-      font-size: clamp(2.5rem, 6vw, 5rem);
-      font-weight: 700;
-      line-height: 1.1;
-      letter-spacing: 0.02em;
-      margin-bottom: 1rem;
-      color: var(--text);
-    }
-
-    .hero-subtitle {
-      font-size: clamp(0.85rem, 1.5vw, 1rem);
-      color: var(--muted);
-      font-weight: 400;
-      letter-spacing: 0.05em;
-      max-width: 600px;
-      margin: 0 auto 2.5rem;
-      line-height: 1.8;
-    }
-
-    .hero-cta {
-      display: flex;
-      gap: 1.5rem;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-
-    /* Primary button style */
-    .btn-primary {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      background: var(--accent);
-      color: var(--text);
-      font-family: var(--font-body);
-      font-weight: 600;
-      font-size: 0.9rem;
-      letter-spacing: 0.05em;
-      padding: 0.85rem 2rem;
-      text-decoration: none;
-      border: 1px solid var(--accent);
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .btn-primary:hover {
-      background: var(--accent2);
-      border-color: var(--accent2);
-    }
-
-    /* Ghost button style (transparent with border) */
-    .btn-ghost {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      background: transparent;
-      color: var(--text);
-      font-family: var(--font-body);
-      font-weight: 600;
-      font-size: 0.9rem;
-      letter-spacing: 0.05em;
-      padding: 0.85rem 2rem;
-      text-decoration: none;
-      border: 1px solid var(--border);
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .btn-ghost:hover {
-      border-color: var(--text);
-      background: rgba(255, 255, 255, 0.05);
-    }
-
-    /* =============================================
-       LAYOUT UTILITIES
-    ============================================= */
-    .container {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 6rem 2rem;
-      position: relative;
-      z-index: 1;
-    }
-
-    .section-label {
-      font-size: 0.8rem;
-      font-weight: 600;
-      letter-spacing: 0.15em;
-      color: var(--accent);
-      text-transform: uppercase;
-      margin-bottom: 0.5rem;
-    }
-
-    .section-title {
-      font-family: var(--font-head);
-      font-size: clamp(2rem, 4vw, 3.5rem);
-      font-weight: 700;
-      line-height: 1.1;
-      letter-spacing: 0.02em;
-      margin-bottom: 1.5rem;
-      color: var(--text);
-    }
-
-    .section-desc {
-      font-size: 1.05rem;
-      color: var(--muted);
-      max-width: 600px;
-      line-height: 1.8;
-    }
-
-    .divider {
-      width: 100%;
-      height: 1px;
-      background: var(--border);
-      margin: 0;
-    }
-
-    /* =============================================
-       RESOURCES SECTION
-       Tab-based layout with animated content swap
-    ============================================= */
-    #resources {
-      background: var(--bg);
-    }
-
-    .resources-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      margin-bottom: 3rem;
-      flex-wrap: wrap;
-      gap: 2rem;
-    }
-
-    .resources-toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 1rem 1.5rem;
-      margin-bottom: 2rem;
-    }
-
-    .resources-toolbar[hidden] {
-      display: none;
-    }
-
-    .filter-label {
-      font-size: 0.75rem;
-      font-weight: 600;
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      color: var(--muted);
-      flex-shrink: 0;
-    }
-
-    /* Category chips — same language as index.html tabs */
-    .tab-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      background: var(--bg3);
-      border: 1px solid var(--border);
-      padding: 0.4rem;
-    }
-
-    .tab-btn {
-      background: transparent;
-      border: 1px solid transparent;
-      color: var(--muted);
-      font-family: var(--font-body);
-      font-size: 0.75rem;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      padding: 0.45rem 0.85rem;
-      border-radius: 0;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .tab-btn.active {
-      background: var(--accent);
-      color: var(--text);
-      border-color: var(--accent);
-    }
-
-    .tab-btn:hover:not(.active) {
-      color: var(--accent);
-      border-color: var(--border);
-      background: var(--bg2);
-    }
-
-    .resource-card.is-hidden {
-      display: none !important;
-    }
-
-    #resources-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 1.5rem;
-    }
-
-    /* Individual resource cards */
-    .resource-card {
-      background: var(--bg2);
-      border: 1px solid var(--border);
-      border-radius: 0;
-      padding: 1.8rem;
-      text-decoration: none;
-      color: var(--text);
-      transition: all 0.3s ease;
-      display: flex;
-      flex-direction: column;
-      gap: 0.8rem;
-      position: relative;
-      overflow: hidden;
-    }
-
-    /* Glow sweep on hover */
-    .resource-card::before {
-      content: '';
-      position: absolute;
-      top: 0; left: -100%;
-      width: 100%; height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.02), transparent);
-      transition: left 0.5s ease;
-    }
-
-    .resource-card:hover::before { left: 100%; }
-
-    .resource-card:hover {
-      border-color: var(--accent);
-      transform: translateY(-4px);
-    }
-
-    a.resource-card:focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 3px;
-    }
-
-    .resource-tag {
-      display: inline-block;
-      font-size: 0.7rem;
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--text);
-      background: var(--accent);
-      border: 1px solid var(--accent);
-      padding: 0.2rem 0.7rem;
-      border-radius: 0;
-      width: fit-content;
-    }
-
-    .resource-title {
-      font-family: var(--font-head);
-      font-weight: 600;
-      font-size: 1.05rem;
-      letter-spacing: 0.05em;
-      line-height: 1.3;
-      text-transform: uppercase;
-      color: var(--text);
-    }
-
-    .resource-desc {
-      font-size: 0.85rem;
-      color: var(--muted);
-      line-height: 1.6;
-      letter-spacing: 0.05em;
-      flex: 1;
-    }
-
-    .resource-desc ul {
-      padding-left: 1.2rem;
-      margin-top: 0.5rem;
-    }
-
-    .resource-desc li {
-      margin-bottom: 0.3rem;
-    }
-
-    .resource-link {
-      font-size: 0.82rem;
-      color: var(--accent);
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      display: flex;
-      align-items: center;
-      gap: 0.3rem;
-    }
-
-    .resource-actions {
-      position: relative;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.75rem 1.25rem;
-    }
-
-    .resource-actions a {
-      color: var(--text);
-      text-underline-offset: 0.2em;
-    }
-
-    .resource-actions a:focus-visible {
-      outline: 2px solid currentColor;
-      outline-offset: 3px;
-    }
-
-    /* =============================================
-       FOOTER
-    ============================================= */
-    footer {
-      position: relative;
-      z-index: 1;
-      border-top: 1px solid var(--border);
-      padding: 2.5rem 4rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 1rem;
-    }
-
-    .footer-logo {
-      font-family: var(--font-head);
-      font-weight: 700;
-      font-size: 1.1rem;
-      letter-spacing: 0.1em;
-      color: var(--text);
-    }
-
-    .footer-text {
-      font-size: 0.75rem;
-      letter-spacing: 0.1em;
-      color: var(--muted);
-    }
-
-    @media (prefers-reduced-motion: no-preference) {
-      html { scroll-behavior: smooth; }
-      nav { transition: all 0.3s ease; }
-
-      .hero-badge { animation: fadeUp 0.8s ease both; }
-      .hero h1 { animation: fadeUp 0.8s ease 0.1s both; }
-      .hero-subtitle { animation: fadeUp 0.8s ease 0.2s both; }
-      .hero-cta { animation: fadeUp 0.8s ease 0.3s both; }
-
-      @keyframes fadeUp {
-        from { opacity: 0; transform: translateY(24px); }
-        to   { opacity: 1; transform: translateY(0); }
-      }
-
-      /* Scroll animations are enabled after the observer is ready. */
-      .reveal-enabled .reveal {
-        transition: opacity 0.7s ease, transform 0.7s ease;
-      }
-
-      .reveal-enabled .reveal:not(.visible) {
-        opacity: 0;
-        transform: translateY(30px);
-      }
-    }
-
-    /* =============================================
-       RESPONSIVE — mobile adjustments
-    ============================================= */
-    @media (max-width: 768px) {
-      nav { flex-wrap: wrap; gap: 0 1rem; padding: 0.25rem 1rem; }
-      .nav-links { flex-wrap: wrap; gap: 0 0.5rem; max-width: 100%; }
-      .nav-logo, .nav-links a {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        min-width: 44px;
-        min-height: 44px;
-        padding-inline: 0.25rem;
-      }
-      a.nav-logo:hover, .nav-links a:hover { color: var(--text); }
-      a.nav-logo:focus-visible, .nav-links a:focus-visible {
-        color: var(--text);
-        outline: 2px solid currentColor;
-      }
-      footer { flex-direction: column; text-align: center; padding: 2rem; }
-      .resources-toolbar { flex-direction: column; align-items: stretch; }
-      .tab-group { justify-content: flex-start; }
-    }
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resource library — AIMIG</title>
+  <meta name="description" content="Browse AIMIG’s collection of tools, studies, learning paths and discussion materials for medical students.">
+  <meta name="theme-color" content="#05070b">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/aimig.png">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="assets/aimig.svg">
+  <link rel="preload" href="assets/fonts/dm-sans-regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="site.css">
+  <script defer src="site.js"></script>
+  <link rel="stylesheet" href="library.css">
+  <script defer src="library.js"></script>
 </head>
-
-<body>
-
-  <!-- ==========================================
-       NAVIGATION
-  =========================================== -->
-  <nav>
-    <a href="index.html" class="nav-logo">AIMIG</a>
-    <ul class="nav-links">
-      <li><a href="index.html#about">ABOUT</a></li>
-      <li><a href="#">RESOURCES</a></li>
-      <li><a href="index.html#events">EVENTS</a></li>
-      <li><a href="index.html#join">JOIN</a></li>
-    </ul>
-  </nav>
-
-
-  <!-- ==========================================
-       HERO SECTION
-  =========================================== -->
-  <section class="hero" id="home" style="min-height: 40vh; padding-top: 12rem; padding-bottom: 4rem;">
-    <h1>
-      AI TOOLS & RESOURCES
-    </h1>
-
-    <p class="hero-subtitle">
-      TOOLS AND GUIDES FOR CLINICAL LEARNING, RESEARCH, AND BUILDING WITH AI.
-    </p>
-  </section>
-
-  <div class="divider"></div>
-
-  <!-- ==========================================
-       RESOURCES GRID
-  =========================================== -->
-  <section id="resources">
-    <div class="container" style="padding-top: 4rem;">
-      <div class="resources-toolbar reveal" hidden>
-        <span class="filter-label" id="category-filter-label">Filter by category</span>
-        <div class="tab-group category-filter" role="group" aria-labelledby="category-filter-label">
-          <button type="button" class="tab-btn filter-btn active" data-filter="all" aria-pressed="true">All</button>
-          <button type="button" class="tab-btn filter-btn" data-filter="club-meetings" aria-pressed="false">Club meetings</button>
-          <button type="button" class="tab-btn filter-btn" data-filter="clinical-practice" aria-pressed="false">Clinical practice</button>
-          <button type="button" class="tab-btn filter-btn" data-filter="research-evidence" aria-pressed="false">Literature &amp; evidence</button>
-          <button type="button" class="tab-btn filter-btn" data-filter="ai-evaluation" aria-pressed="false">AI evaluation &amp; policy</button>
-          <button type="button" class="tab-btn filter-btn" data-filter="cited-qa" aria-pressed="false">Open web Q&amp;A</button>
-          <button type="button" class="tab-btn filter-btn" data-filter="agents" aria-pressed="false">Agents</button>
-          <button type="button" class="tab-btn filter-btn" data-filter="ship-software" aria-pressed="false">Ship software</button>
-          <button type="button" class="tab-btn filter-btn" data-filter="visuals-decks" aria-pressed="false">Visuals &amp; decks</button>
-          <button type="button" class="tab-btn filter-btn" data-filter="video" aria-pressed="false">Video</button>
-          <button type="button" class="tab-btn filter-btn" data-filter="speech-sound" aria-pressed="false">Speech &amp; audio</button>
-          <button type="button" class="tab-btn filter-btn" data-filter="docs-capture" aria-pressed="false">Study &amp; notes</button>
-          <button type="button" class="tab-btn filter-btn" data-filter="prompt-quality" aria-pressed="false">Prompting guides</button>
-        </div>
-      </div>
-
-      <div id="resources-grid" class="reveal">
-        <article class="resource-card" data-category="club-meetings" aria-labelledby="second-opinion-title">
-          <span class="resource-tag">Club meetings</span>
-          <h2 class="resource-title" id="second-opinion-title">Second Opinion</h2>
-          <p class="resource-desc">Who gets the hour an AI scribe gives back? Pick from 16 debates on AI in medicine, hear the room’s answers, then change the premise and vote again.</p>
-          <div class="resource-actions">
-            <a class="resource-link" href="second-opinion/">Open presentation</a>
-            <a class="resource-link" href="second-opinion/second-opinion.pdf" download="Second Opinion.pdf">Download PDF</a>
-          </div>
-        </article>
-
-        <!-- Clinical practice -->
-        <a class="resource-card" data-category="clinical-practice" href="https://www.openevidence.com/" target="_blank" rel="noopener noreferrer">
-          <span class="resource-tag">Clinical practice</span>
-          <div class="resource-title">OpenEvidence</div>
-          <div class="resource-desc">
-            <ul>
-              <li>Search clinical questions and follow citations to guidelines and medical literature</li>
-              <li>Free for verified U.S. clinicians. Medical students can apply through student verification</li>
-              <li>Check the cited source and its applicability to the patient</li>
-            </ul>
-          </div>
-        </a>
-        <a class="resource-card" data-category="clinical-practice" href="https://www.wolterskluwer.com/en/solutions/uptodate/pro/uptodate" target="_blank" rel="noopener noreferrer">
-          <span class="resource-tag">Clinical practice</span>
-          <div class="resource-title">UpToDate Expert AI</div>
-          <div class="resource-desc">
-            <ul>
-              <li>Ask clinical questions in plain language and follow references to UpToDate topics</li>
-              <li>Access depends on your subscription or institution</li>
-            </ul>
-          </div>
-        </a>
-        <a class="resource-card" data-category="clinical-practice" href="https://www.abridge.com/platform/clinicians" target="_blank" rel="noopener noreferrer">
-          <span class="resource-tag">Clinical practice</span>
-          <div class="resource-title">Abridge</div>
-          <div class="resource-desc">
-            <ul>
-              <li>Ambient clinical documentation that drafts notes from patient visits for clinician review</li>
-              <li>Use through an approved clinical workflow and follow local consent and documentation policies</li>
-            </ul>
-          </div>
-        </a>
-
-        <!-- Literature &amp; evidence -->
-        <a class="resource-card" data-category="research-evidence" href="https://pubmed.ncbi.nlm.nih.gov/" target="_blank" rel="noopener noreferrer">
-          <span class="resource-tag">Literature &amp; evidence</span>
-          <div class="resource-title">PubMed</div>
-          <div class="resource-desc">
-            <ul>
-              <li>Search biomedical literature directly through the National Library of Medicine</li>
-              <li>Use MeSH terms, filters, and a documented search strategy for reproducible searches</li>
-            </ul>
-          </div>
-        </a>
-        <a class="resource-card" data-category="research-evidence" href="https://consensus.app/" target="_blank" rel="noopener noreferrer">
-          <span class="resource-tag">Literature &amp; evidence</span>
-          <div class="resource-title">Consensus</div>
-          <div class="resource-desc">
-            <ul>
-              <li>Ask a research question and get a synthesis with links to the underlying papers</li>
-              <li>Use it to find papers and scope a topic. Check study design and strength of evidence in the original sources</li>
-            </ul>
-          </div>
-        </a>
-        <a class="resource-card" data-category="research-evidence" href="https://elicit.com/solutions/systematic-review" target="_blank" rel="noopener noreferrer">
-          <span class="resource-tag">Literature &amp; evidence</span>
-          <div class="resource-title">Elicit</div>
-          <div class="resource-desc">
-            <ul>
-              <li>Find papers and assist with screening and structured data extraction for evidence reviews</li>
-              <li>Verify screening decisions and extracted data against full texts</li>
-            </ul>
-          </div>
-        </a>
-        <a class="resource-card" data-category="research-evidence" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11019967/" target="_blank" rel="noopener noreferrer">
-          <span class="resource-tag">Literature &amp; evidence</span>
-          <div class="resource-title">TRIPOD+AI</div>
-          <div class="resource-desc">
-            <ul>
-              <li>Reporting checklist for studies that develop or evaluate clinical prediction models</li>
-              <li>Use it to assess how a paper reports its data, methods, and model performance</li>
-            </ul>
-          </div>
-        </a>
-        <a class="resource-card" data-category="research-evidence" href="https://www.probast.org/probast_ai/" target="_blank" rel="noopener noreferrer">
-          <span class="resource-tag">Literature &amp; evidence</span>
-          <div class="resource-title">PROBAST+AI</div>
-          <div class="resource-desc">
-            <ul>
-              <li>Assess risk of bias and applicability in studies evaluating clinical prediction models</li>
-              <li>Assess development quality and applicability for models built with regression or AI</li>
-            </ul>
-          </div>
-        </a>
-
-        <!-- AI evaluation &amp; policy -->
-        <a class="resource-card" data-category="ai-evaluation" href="https://www.fda.gov/medical-devices/artificial-intelligence-enabled-medical-devices/list-artificial-intelligence-enabled-medical-devices" target="_blank" rel="noopener noreferrer">
-          <span class="resource-tag">AI evaluation &amp; policy</span>
-          <div class="resource-title">FDA List of AI-Enabled Medical Devices</div>
-          <div class="resource-desc">
-            <ul>
-              <li>Look up AI-enabled devices authorized for marketing in the United States</li>
-              <li>Follow the FDA decision summary to check the device’s intended use and regulatory pathway</li>
-            </ul>
-          </div>
-        </a>
-        <a class="resource-card" data-category="ai-evaluation" href="https://www.ama-assn.org/practice-management/digital-health/ai-specialty-collaborative-ai-evaluation-guide" target="_blank" rel="noopener noreferrer">
-          <span class="resource-tag">AI evaluation &amp; policy</span>
-          <div class="resource-title">AMA AI Evaluation Guide</div>
-          <div class="resource-desc">
-            <ul>
-              <li>Questions for assessing the evidence, risks, and workflow fit of clinical AI tools</li>
-              <li>Use it when comparing products or planning a pilot</li>
-            </ul>
-          </div>
-        </a>
-        <a class="resource-card" data-category="ai-evaluation" href="https://www.aamc.org/about-us/mission-areas/medical-education/principles-ai-use" target="_blank" rel="noopener noreferrer">
-          <span class="resource-tag">AI evaluation &amp; policy</span>
-          <div class="resource-title">AAMC Principles for AI in Medical Education</div>
-          <div class="resource-desc">
-            <ul>
-              <li>Guidance on transparent, equitable, and responsible AI use in medical education</li>
-              <li>Start here when discussing AI use in coursework, teaching, or assessment</li>
-            </ul>
-          </div>
-        </a>
-
-        <!-- Open web Q&amp;A -->
-        <a class="resource-card" data-category="cited-qa" href="https://www.perplexity.ai/" target="_blank" rel="noopener noreferrer">
-          <span class="resource-tag">Open web Q&amp;A</span>
-          <div class="resource-title">Perplexity</div>
-          <div class="resource-desc">
-            <ul>
-              <li>Search the open web and get an answer with links to its sources</li>
-              <li>Use it to orient yourself on a topic and open the cited pages to check key claims</li>
-            </ul>
-          </div>
-        </a>
-
-        <!-- Agents &amp; multi-step work -->
-        <a class="resource-card" data-category="agents" href="https://help.openai.com/en/articles/20001275-chatgpt-work-and-codex" target="_blank" rel="noopener noreferrer">
-          <span class="resource-tag">Agents &amp; multi-step work</span>
-          <div class="resource-title">ChatGPT Work</div>
-          <div class="resource-desc">
-            <ul>
-              <li>Research, analyze files, and prepare documents, spreadsheets, or slides</li>
-              <li>Connected apps and cloud-browser access depend on plan and workspace settings</li>
-            </ul>
-          </div>
-        </a>
-        <a class="resource-card" data-category="agents" href="https://claude.com/product/cowork" target="_blank" rel="noopener noreferrer">
-          <span class="resource-tag">Agents &amp; multi-step work</span>
-          <div class="resource-title">Claude (Cowork capabilities)</div>
-          <div class="resource-desc">
-            <ul>
-              <li>Works across files and connected tools on tasks such as research synthesis and document drafting</li>
-              <li>Cowork capabilities are integrated into Claude on eligible plans</li>
-            </ul>
-          </div>
-        </a>
-        <a class="resource-card" data-category="agents" href="https://gemini.google/overview/deep-research/" target="_blank" rel="noopener noreferrer">
-          <span class="resource-tag">Agents &amp; multi-step work</span>
-          <div class="resource-title">Gemini Deep Research</div>
-          <div class="resource-desc">
-            <ul>
-              <li>Builds a research plan, searches across sources, and drafts a cited report</li>
-              <li>Use it to scope an unfamiliar topic and verify its findings against the linked sources</li>
-            </ul>
-          </div>
-        </a>
-
-        <!-- Ship software &amp; products -->
-        <a class="resource-card" data-category="ship-software" href="https://github.com/features/copilot" target="_blank" rel="noopener noreferrer">
-          <span class="resource-tag">Ship software &amp; products</span>
-          <div class="resource-title">GitHub Copilot</div>
-          <div class="resource-desc">
-            <ul>
-              <li>Code completion, chat, and agent features in supported editors and on GitHub</li>
-              <li>Use it to draft code, write tests, and review changes in a repository</li>
-            </ul>
-          </div>
-        </a>
-        <a class="resource-card" data-category="ship-software" href="https://claude.com/product/claude-code" target="_blank" rel="noopener noreferrer">
-          <span class="resource-tag">Ship software &amp; products</span>
-          <div class="resource-title">Claude Code</div>
-          <div class="resource-desc">
-            <ul>
-              <li>Coding agent that can inspect a repository, edit files, and run tests</li>
-              <li>Available through the terminal, supported editors, and other Claude interfaces</li>
-            </ul>
-          </div>
-        </a>
-        <a class="resource-card" data-category="ship-software" href="https://openai.com/codex/" target="_blank" rel="noopener noreferrer">
-          <span class="resource-tag">Ship software &amp; products</span>
-          <div class="resource-title">OpenAI Codex</div>
-          <div class="resource-desc">
-            <ul>
-              <li>Coding agent for navigating repositories, editing code, and running checks</li>
-              <li>Available locally and in the cloud, with options for editor and terminal workflows</li>
-            </ul>
-          </div>
-        </a>
-        <a class="resource-card" data-category="ship-software" href="https://cursor.com/" target="_blank" rel="noopener noreferrer">
-          <span class="resource-tag">Ship software &amp; products</span>
-          <div class="resource-title">Cursor</div>
-          <div class="resource-desc">
-            <ul>
-              <li>AI code editor with inline assistance and an agent that can make multi-file changes</li>
-              <li>Review proposed edits and run tests before sharing research code or prototypes</li>
-            </ul>
-          </div>
-        </a>
-        <a class="resource-card" data-category="ship-software" href="https://lovable.dev/" target="_blank" rel="noopener noreferrer">
-          <span class="resource-tag">Ship software &amp; products</span>
-          <div class="resource-title">Lovable</div>
-          <div class="resource-desc">
-            <ul>
-              <li>Build and deploy web app prototypes from natural-language prompts</li>
-              <li>Try it with sample or synthetic data for a club project or research demo</li>
-            </ul>
-          </div>
-        </a>
-
-        <!-- Visuals &amp; decks -->
-        <a class="resource-card" data-category="visuals-decks" href="https://www.canva.com/magic-design/" target="_blank" rel="noopener noreferrer">
-          <span class="resource-tag">Visuals &amp; decks</span>
-          <div class="resource-title">Canva Magic Design</div>
-          <div class="resource-desc">
-            <ul>
-              <li>Generate editable design drafts for posters, presentations, and club materials</li>
-              <li>Add your own data, figures, and references before sharing academic work</li>
-            </ul>
-          </div>
-        </a>
-        <a class="resource-card" data-category="visuals-decks" href="https://deepmind.google/models/gemini-image/" target="_blank" rel="noopener noreferrer">
-          <span class="resource-tag">Visuals &amp; decks</span>
-          <div class="resource-title">Gemini Image (Nano Banana)</div>
-          <div class="resource-desc">
-            <ul>
-              <li>Generate and edit images with text prompts in Gemini</li>
-              <li>Useful for illustrative concepts. Verify anatomy, labels, and details in educational visuals</li>
-            </ul>
-          </div>
-        </a>
-        <a class="resource-card" data-category="visuals-decks" href="https://gamma.app/" target="_blank" rel="noopener noreferrer">
-          <span class="resource-tag">Visuals &amp; decks</span>
-          <div class="resource-title">Gamma</div>
-          <div class="resource-desc">
-            <ul>
-              <li>Draft a shareable slide deck from a prompt or outline</li>
-              <li>Useful for structuring a journal club presentation before you add figures and citations</li>
-            </ul>
-          </div>
-        </a>
-        <a class="resource-card" data-category="visuals-decks" href="https://workspace.google.com/products/slides/?hl=en" target="_blank" rel="noopener noreferrer">
-          <span class="resource-tag">Visuals &amp; decks</span>
-          <div class="resource-title">Gemini in Google Slides</div>
-          <div class="resource-desc">
-            <ul>
-              <li>Generate slides and images inside Google Slides</li>
-              <li>Gemini features depend on your Google Workspace or Google AI plan</li>
-            </ul>
-          </div>
-        </a>
-
-        <!-- Video -->
-        <a class="resource-card" data-category="video" href="https://www.heygen.com/" target="_blank" rel="noopener noreferrer">
-          <span class="resource-tag">Video</span>
-          <div class="resource-title">HeyGen</div>
-          <div class="resource-desc">
-            <ul>
-              <li>Turn scripts into avatar-led videos and translate videos into other languages</li>
-              <li>Useful for club explainers and teaching clips</li>
-            </ul>
-          </div>
-        </a>
-        <a class="resource-card" data-category="video" href="https://deepmind.google/models/veo/" target="_blank" rel="noopener noreferrer">
-          <span class="resource-tag">Video</span>
-          <div class="resource-title">Google Veo</div>
-          <div class="resource-desc">
-            <ul>
-              <li>Generate short video clips with audio from text or image prompts</li>
-              <li>Useful for illustrative sequences in teaching or outreach videos</li>
-            </ul>
-          </div>
-        </a>
-        <a class="resource-card" data-category="video" href="https://runway.com/" target="_blank" rel="noopener noreferrer">
-          <span class="resource-tag">Video</span>
-          <div class="resource-title">Runway</div>
-          <div class="resource-desc">
-            <ul>
-              <li>Generate video from text or images and edit existing footage</li>
-              <li>Useful when you need to iterate on motion, timing, or style</li>
-            </ul>
-          </div>
-        </a>
-
-        <!-- Speech &amp; audio -->
-        <a class="resource-card" data-category="speech-sound" href="https://wisprflow.ai/" target="_blank" rel="noopener noreferrer">
-          <span class="resource-tag">Speech &amp; audio</span>
-          <div class="resource-title">Wispr Flow</div>
-          <div class="resource-desc">
-            <ul>
-              <li>Dictate text across apps</li>
-              <li>Useful for drafting emails, club messages, and personal study notes</li>
-            </ul>
-          </div>
-        </a>
-        <a class="resource-card" data-category="speech-sound" href="https://elevenlabs.io/" target="_blank" rel="noopener noreferrer">
-          <span class="resource-tag">Speech &amp; audio</span>
-          <div class="resource-title">ElevenLabs</div>
-          <div class="resource-desc">
-            <ul>
-              <li>Generate synthetic narration, convert text to speech, and dub videos</li>
-              <li>Useful for multilingual explainers and accessible study materials</li>
-            </ul>
-          </div>
-        </a>
-
-        <!-- Study &amp; notes -->
-        <a class="resource-card" data-category="docs-capture" href="https://notebook.google.com/" target="_blank" rel="noopener noreferrer">
-          <span class="resource-tag">Study &amp; notes</span>
-          <div class="resource-title">Gemini Notebook (formerly NotebookLM)</div>
-          <div class="resource-desc">
-            <ul>
-              <li>Ask questions about your PDFs, lecture notes, and other added sources</li>
-              <li>Follow citations to the source text or generate an Audio Overview for review</li>
-            </ul>
-          </div>
-        </a>
-        <a class="resource-card" data-category="docs-capture" href="https://www.notion.com/product/ai" target="_blank" rel="noopener noreferrer">
-          <span class="resource-tag">Study &amp; notes</span>
-          <div class="resource-title">Notion AI</div>
-          <div class="resource-desc">
-            <ul>
-              <li>Draft and summarize pages and search across your Notion workspace</li>
-              <li>Useful for organizing club projects, reading notes, and team documentation</li>
-            </ul>
-          </div>
-        </a>
-        <a class="resource-card" data-category="docs-capture" href="https://www.granola.ai/" target="_blank" rel="noopener noreferrer">
-          <span class="resource-tag">Study &amp; notes</span>
-          <div class="resource-title">Granola</div>
-          <div class="resource-desc">
-            <ul>
-              <li>Transcribe meetings and summarize decisions or action items</li>
-              <li>Use it for club or research meetings with participants’ permission</li>
-            </ul>
-          </div>
-        </a>
-
-        <!-- Prompting guides -->
-        <a class="resource-card" data-category="prompt-quality" href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview" target="_blank" rel="noopener noreferrer">
-          <span class="resource-tag">Prompting guides</span>
-          <div class="resource-title">Anthropic Prompting Guide</div>
-          <div class="resource-desc">
-            <ul>
-              <li>Official guidance on clear instructions, examples, and structured prompts for Claude</li>
-              <li>Useful when designing prompts for repeatable tasks</li>
-            </ul>
-          </div>
-        </a>
-        <a class="resource-card" data-category="prompt-quality" href="https://learn.chatgpt.com/docs/prompting" target="_blank" rel="noopener noreferrer">
-          <span class="resource-tag">Prompting guides</span>
-          <div class="resource-title">ChatGPT Prompting Guide</div>
-          <div class="resource-desc">
-            <ul>
-              <li>Official guidance for everyday ChatGPT tasks</li>
-              <li>Practice supplying context, defining the desired output, and refining your request</li>
-            </ul>
-          </div>
-        </a>
-      </div>
+<body id="home">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap mast-inner">
+      <a class="college" href="index.html#home">AI in Medicine</a>
+      <nav id="main-nav" aria-label="Main">
+        <a href="index.html#about">About</a>
+        <a href="index.html#events">Events</a>
+        <a href="resources.html" aria-current="page">Resources</a>
+      </nav>
+      <a class="join-link" href="index.html#join">Join AIMIG <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+      <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="main-nav" aria-label="Menu" hidden>
+        <span></span><span></span>
+      </button>
     </div>
-  </section>
+  </header>
+  <main id="main" class="wrap library">
+    <section class="library-intro">
+      <div>
+        <p class="kicker">Albany Medical College</p>
+        <h1>Resource <em>library.</em></h1>
+      </div>
+      <p class="library-description">Find a paper, try a tool, or follow a learning path. <span hidden class="save-help">Bookmark resources to keep them in this browser.</span></p>
+    </section>
 
-  <div class="divider"></div>
+    <div class="library-layout" id="resources">
+      <!-- The mobile select below supplies the categories and labels for this sidebar. -->
+      <aside class="library-sidebar" aria-label="Filter resources" hidden></aside>
+      <section class="library-results" aria-label="Resources">
+        <div class="library-toolbar" hidden>
+          <div class="library-search" role="search">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+            <input type="search" aria-label="Search resources" aria-keyshortcuts="/" placeholder="Search resources" autocomplete="off">
+            <kbd aria-hidden="true">/</kbd>
+            <button type="button" class="clear-search" aria-label="Clear search" hidden>
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+            </button>
+          </div>
+          <label class="mobile-filter">
+            <select aria-label="Filter resources" autocomplete="off">
+              <option value="all">All resources</option>
+              <option value="saved">Saved</option>
+              <optgroup label="Learning paths">
+                <option value="beginner">Beginner</option>
+                <option value="clinical">Clinical</option>
+                <option value="build">Build</option>
+              </optgroup>
+              <optgroup label="Categories">
+                <option value="club-meetings">Club meetings</option>
+                <option value="clinical-practice">Clinical practice</option>
+                <option value="research-evidence">Literature &amp; evidence</option>
+                <option value="ai-evaluation">AI evaluation &amp; policy</option>
+                <option value="cited-qa">Open web Q&amp;A</option>
+                <option value="agents">Agents</option>
+                <option value="ship-software">Ship software</option>
+                <option value="visuals-decks">Visuals &amp; decks</option>
+                <option value="video">Video</option>
+                <option value="speech-sound">Speech &amp; audio</option>
+                <option value="docs-capture">Study &amp; notes</option>
+                <option value="prompt-quality">Prompting guides</option>
+              </optgroup>
+            </select>
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </label>
+        </div>
 
-  <!-- ==========================================
-       FOOTER
-  =========================================== -->
-  <footer>
-    <div class="footer-logo">AIMIG</div>
-    <div class="footer-text">ARTIFICIAL INTELLIGENCE IN MEDICINE INTEREST GROUP · ALBANY MEDICAL COLLEGE · 2026</div>
+        <div class="library-summary" hidden>
+          <span id="result-count" role="status"></span>
+          <button type="button" class="reset-filters" hidden>Clear filters</button>
+        </div>
+        <p class="save-notice" role="status" hidden>Browser storage is unavailable. Bookmarks will last until you leave this page.</p>
+
+        <template id="save-button">
+          <button type="button" class="save-resource" aria-label="Save resource" aria-pressed="false">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 4A1.5 1.5 0 0 1 7 2.5h10A1.5 1.5 0 0 1 18.5 4v17l-6.5-4.5L5.5 21Z"/></svg>
+          </button>
+        </template>
+
+        <svg width="0" height="0" aria-hidden="true">
+          <symbol id="outbound" viewBox="0 0 24 24">
+            <path d="M5 19 19 5M6 5h13v13" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          </symbol>
+        </svg>
+        <div class="resource-list">
+          <article class="resource-row" data-category="club-meetings">
+            <div class="resource-info">
+              <span class="resource-category">Club meetings</span>
+              <h2 class="resource-title"><a class="resource-link" href="second-opinion/">Second Opinion</a></h2>
+              <p class="resource-desc">Who gets the hour an AI scribe gives back? Pick one of 16 debates, hear the room’s answers, then change the premise and vote again.</p>
+              <a class="resource-download" href="second-opinion/second-opinion.pdf" download="Second Opinion.pdf">
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+                Download PDF
+              </a>
+            </div>
+            <svg class="resource-arrow" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-8-8 8 8-8 8"/></svg>
+          </article>
+
+          <article class="resource-row" data-category="beginner">
+            <div class="resource-info">
+              <span class="resource-category">Beginner · Video</span>
+              <h2 class="resource-title"><a class="resource-link" href="https://www.youtube.com/watch?v=aircAruvnKk" target="_blank" rel="noopener noreferrer">But what is a neural network?</a></h2>
+              <p class="resource-desc">Watch 3Blue1Brown explain how neural networks work in a visual introduction that requires no math background.</p>
+            </div>
+            <svg class="resource-arrow" aria-hidden="true"><use href="#outbound"/></svg>
+          </article>
+
+          <article class="resource-row" data-category="beginner">
+            <div class="resource-info">
+              <span class="resource-category">Beginner · Course</span>
+              <h2 class="resource-title"><a class="resource-link" href="https://www.coursera.org/learn/ai-for-everyone" target="_blank" rel="noopener noreferrer">AI for Everyone</a></h2>
+              <p class="resource-desc">Join Andrew Ng for a nontechnical introduction to AI on Coursera. The preview is free and full access may require payment.</p>
+            </div>
+            <svg class="resource-arrow" aria-hidden="true"><use href="#outbound"/></svg>
+          </article>
+
+          <article class="resource-row" data-category="beginner">
+            <div class="resource-info">
+              <span class="resource-category">Beginner · Reading</span>
+              <h2 class="resource-title"><a class="resource-link" href="https://www.nejm.org/doi/full/10.1056/NEJMra1814259" target="_blank" rel="noopener noreferrer">AI in medicine</a></h2>
+              <p class="resource-desc">Read an overview of clinical applications of machine learning in the New England Journal of Medicine (NEJM).</p>
+            </div>
+            <svg class="resource-arrow" aria-hidden="true"><use href="#outbound"/></svg>
+          </article>
+
+          <article class="resource-row" data-category="beginner">
+            <div class="resource-info">
+              <span class="resource-category">Beginner · Tool</span>
+              <h2 class="resource-title"><a class="resource-link" href="https://claude.ai" target="_blank" rel="noopener noreferrer">Claude</a></h2>
+              <p class="resource-desc">Try asking an AI assistant to explain a concept from class, then compare its response with your study materials.</p>
+            </div>
+            <svg class="resource-arrow" aria-hidden="true"><use href="#outbound"/></svg>
+          </article>
+
+          <article class="resource-row" data-category="clinical">
+            <div class="resource-info">
+              <span class="resource-category">Clinical · Research</span>
+              <h2 class="resource-title"><a class="resource-link" href="https://pubmed.ncbi.nlm.nih.gov/29846502/" target="_blank" rel="noopener noreferrer">AI vs. dermatologists in skin cancer detection</a></h2>
+              <p class="resource-desc">How does a model compare with 58 dermatologists? Read the 2018 study and examine how it measured melanoma detection on dermoscopic images.</p>
+            </div>
+            <svg class="resource-arrow" aria-hidden="true"><use href="#outbound"/></svg>
+          </article>
+
+          <article class="resource-row" data-category="clinical">
+            <div class="resource-info">
+              <span class="resource-category">Clinical · Radiology</span>
+              <h2 class="resource-title"><a class="resource-link" href="https://stanfordmlgroup.github.io/projects/chexnet/" target="_blank" rel="noopener noreferrer">CheXNet</a></h2>
+              <p class="resource-desc">Explore how Stanford researchers compared a pneumonia detection model with four radiologists using 420 frontal chest X-rays.</p>
+            </div>
+            <svg class="resource-arrow" aria-hidden="true"><use href="#outbound"/></svg>
+          </article>
+
+          <article class="resource-row" data-category="clinical">
+            <div class="resource-info">
+              <span class="resource-category">Clinical · Ethics</span>
+              <h2 class="resource-title"><a class="resource-link" href="https://pubmed.ncbi.nlm.nih.gov/31649194/" target="_blank" rel="noopener noreferrer">Dissecting racial bias in AI</a></h2>
+              <p class="resource-desc">Read the 2019 Science study that asked how using healthcare spending to estimate medical need affected Black and White patients.</p>
+            </div>
+            <svg class="resource-arrow" aria-hidden="true"><use href="#outbound"/></svg>
+          </article>
+
+          <article class="resource-row" data-category="build">
+            <div class="resource-info">
+              <span class="resource-category">Build · Tool</span>
+              <h2 class="resource-title"><a class="resource-link" href="https://colab.research.google.com" target="_blank" rel="noopener noreferrer">Google Colab</a></h2>
+              <p class="resource-desc">Run a Python notebook for free in your browser without installing anything.</p>
+            </div>
+            <svg class="resource-arrow" aria-hidden="true"><use href="#outbound"/></svg>
+          </article>
+
+          <article class="resource-row" data-category="build">
+            <div class="resource-info">
+              <span class="resource-category">Build · Course</span>
+              <h2 class="resource-title"><a class="resource-link" href="https://www.kaggle.com/learn/python" target="_blank" rel="noopener noreferrer">Python for beginners</a></h2>
+              <p class="resource-desc">Practice writing Python for data science with Kaggle’s free coding course.</p>
+            </div>
+            <svg class="resource-arrow" aria-hidden="true"><use href="#outbound"/></svg>
+          </article>
+
+          <article class="resource-row" data-category="build">
+            <div class="resource-info">
+              <span class="resource-category">Build · Interactive</span>
+              <h2 class="resource-title"><a class="resource-link" href="https://teachablemachine.withgoogle.com" target="_blank" rel="noopener noreferrer">Google Teachable Machine</a></h2>
+              <p class="resource-desc">Train an image classifier in the browser without code, then test it on examples it hasn’t seen.</p>
+            </div>
+            <svg class="resource-arrow" aria-hidden="true"><use href="#outbound"/></svg>
+          </article>
+
+          <article class="resource-row" data-category="build">
+            <div class="resource-info">
+              <span class="resource-category">Build · Platform</span>
+              <h2 class="resource-title"><a class="resource-link" href="https://huggingface.co/models?pipeline_tag=text-classification&amp;sort=trending" target="_blank" rel="noopener noreferrer">Hugging Face Model Hub</a></h2>
+              <p class="resource-desc">Browse models for text classification, including biomedical language processing and clinical note analysis.</p>
+            </div>
+            <svg class="resource-arrow" aria-hidden="true"><use href="#outbound"/></svg>
+          </article>
+
+          <article class="resource-row" data-category="clinical-practice">
+            <div class="resource-info">
+              <span class="resource-category">Clinical practice</span>
+              <h2 class="resource-title"><a class="resource-link" href="https://www.openevidence.com/" target="_blank" rel="noopener noreferrer">OpenEvidence</a></h2>
+              <p class="resource-desc">Ask a clinical question and check the cited guidelines against your case. Verified U.S. clinicians get free access. Medical students can apply for verification.</p>
+            </div>
+            <svg class="resource-arrow" aria-hidden="true"><use href="#outbound"/></svg>
+          </article>
+
+          <article class="resource-row" data-category="clinical-practice">
+            <div class="resource-info">
+              <span class="resource-category">Clinical practice</span>
+              <h2 class="resource-title"><a class="resource-link" href="https://www.wolterskluwer.com/en/solutions/uptodate/pro/uptodate" target="_blank" rel="noopener noreferrer">UpToDate Expert AI</a></h2>
+              <p class="resource-desc">Follow a question from a plain-language answer to the underlying UpToDate references. Access depends on your subscription or institution.</p>
+            </div>
+            <svg class="resource-arrow" aria-hidden="true"><use href="#outbound"/></svg>
+          </article>
+
+          <article class="resource-row" data-category="clinical-practice">
+            <div class="resource-info">
+              <span class="resource-category">Clinical practice</span>
+              <h2 class="resource-title"><a class="resource-link" href="https://www.abridge.com/platform/clinicians" target="_blank" rel="noopener noreferrer">Abridge</a></h2>
+              <p class="resource-desc">Abridge drafts visit notes for clinician review. Use it only in approved workflows and follow local consent and documentation policies.</p>
+            </div>
+            <svg class="resource-arrow" aria-hidden="true"><use href="#outbound"/></svg>
+          </article>
+
+          <article class="resource-row" data-category="research-evidence">
+            <div class="resource-info">
+              <span class="resource-category">Literature &amp; evidence</span>
+              <h2 class="resource-title"><a class="resource-link" href="https://pubmed.ncbi.nlm.nih.gov/" target="_blank" rel="noopener noreferrer">PubMed</a></h2>
+              <p class="resource-desc">Search biomedical papers from the National Library of Medicine. Record your MeSH terms and filters so a classmate can repeat the search.</p>
+            </div>
+            <svg class="resource-arrow" aria-hidden="true"><use href="#outbound"/></svg>
+          </article>
+
+          <article class="resource-row" data-category="research-evidence">
+            <div class="resource-info">
+              <span class="resource-category">Literature &amp; evidence</span>
+              <h2 class="resource-title"><a class="resource-link" href="https://consensus.app/" target="_blank" rel="noopener noreferrer">Consensus</a></h2>
+              <p class="resource-desc">Scope a research question with a summary of relevant papers. Read the original studies to judge their design and the strength of the evidence.</p>
+            </div>
+            <svg class="resource-arrow" aria-hidden="true"><use href="#outbound"/></svg>
+          </article>
+
+          <article class="resource-row" data-category="research-evidence">
+            <div class="resource-info">
+              <span class="resource-category">Literature &amp; evidence</span>
+              <h2 class="resource-title"><a class="resource-link" href="https://elicit.com/solutions/systematic-review" target="_blank" rel="noopener noreferrer">Elicit</a></h2>
+              <p class="resource-desc">Find papers, screen abstracts and extract data for a review. Check each screening decision and data point against the full text.</p>
+            </div>
+            <svg class="resource-arrow" aria-hidden="true"><use href="#outbound"/></svg>
+          </article>
+
+          <article class="resource-row" data-category="research-evidence">
+            <div class="resource-info">
+              <span class="resource-category">Literature &amp; evidence</span>
+              <h2 class="resource-title"><a class="resource-link" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11019967/" target="_blank" rel="noopener noreferrer">TRIPOD+AI</a></h2>
+              <p class="resource-desc">Use this reporting checklist to see how a clinical prediction study describes its data, methods and model performance.</p>
+            </div>
+            <svg class="resource-arrow" aria-hidden="true"><use href="#outbound"/></svg>
+          </article>
+
+          <article class="resource-row" data-category="research-evidence">
+            <div class="resource-info">
+              <span class="resource-category">Literature &amp; evidence</span>
+              <h2 class="resource-title"><a class="resource-link" href="https://www.probast.org/probast_ai/" target="_blank" rel="noopener noreferrer">PROBAST+AI</a></h2>
+              <p class="resource-desc">Assess the development quality, risk of bias and applicability of a clinical prediction model built with regression or AI.</p>
+            </div>
+            <svg class="resource-arrow" aria-hidden="true"><use href="#outbound"/></svg>
+          </article>
+
+          <article class="resource-row" data-category="ai-evaluation" data-path="clinical">
+            <div class="resource-info">
+              <span class="resource-category">AI evaluation &amp; policy</span>
+              <h2 class="resource-title"><a class="resource-link" href="https://www.fda.gov/medical-devices/artificial-intelligence-enabled-medical-devices/list-artificial-intelligence-enabled-medical-devices" target="_blank" rel="noopener noreferrer">FDA List of AI-Enabled Medical Devices</a></h2>
+              <p class="resource-desc">Find devices authorized for marketing in the U.S. and read the FDA decision summary for a device’s intended use and regulatory pathway.</p>
+            </div>
+            <svg class="resource-arrow" aria-hidden="true"><use href="#outbound"/></svg>
+          </article>
+
+          <article class="resource-row" data-category="ai-evaluation">
+            <div class="resource-info">
+              <span class="resource-category">AI evaluation &amp; policy</span>
+              <h2 class="resource-title"><a class="resource-link" href="https://www.ama-assn.org/practice-management/digital-health/ai-specialty-collaborative-ai-evaluation-guide" target="_blank" rel="noopener noreferrer">AMA AI Evaluation Guide</a></h2>
+              <p class="resource-desc">Use the American Medical Association’s questions to compare clinical AI tools on evidence, risk and fit with existing workflows.</p>
+            </div>
+            <svg class="resource-arrow" aria-hidden="true"><use href="#outbound"/></svg>
+          </article>
+
+          <article class="resource-row" data-category="ai-evaluation">
+            <div class="resource-info">
+              <span class="resource-category">AI evaluation &amp; policy</span>
+              <h2 class="resource-title"><a class="resource-link" href="https://www.aamc.org/about-us/mission-areas/medical-education/principles-ai-use" target="_blank" rel="noopener noreferrer">AAMC Principles for AI in Medical Education</a></h2>
+              <p class="resource-desc">Review principles for transparent and equitable AI use in medical school coursework, teaching and assessment.</p>
+            </div>
+            <svg class="resource-arrow" aria-hidden="true"><use href="#outbound"/></svg>
+          </article>
+
+          <article class="resource-row" data-category="cited-qa">
+            <div class="resource-info">
+              <span class="resource-category">Open web Q&amp;A</span>
+              <h2 class="resource-title"><a class="resource-link" href="https://www.perplexity.ai/" target="_blank" rel="noopener noreferrer">Perplexity</a></h2>
+              <p class="resource-desc">Start exploring an unfamiliar topic with a web search, then open the cited pages to check the answer’s key claims.</p>
+            </div>
+            <svg class="resource-arrow" aria-hidden="true"><use href="#outbound"/></svg>
+          </article>
+
+          <article class="resource-row" data-category="agents">
+            <div class="resource-info">
+              <span class="resource-category">Agents</span>
+              <h2 class="resource-title"><a class="resource-link" href="https://help.openai.com/en/articles/20001275-chatgpt-work-and-codex" target="_blank" rel="noopener noreferrer">ChatGPT Work</a></h2>
+              <p class="resource-desc">Analyze files or turn research into documents, spreadsheets and slides. Connected apps and browser access vary by plan and workspace.</p>
+            </div>
+            <svg class="resource-arrow" aria-hidden="true"><use href="#outbound"/></svg>
+          </article>
+
+          <article class="resource-row" data-category="agents">
+            <div class="resource-info">
+              <span class="resource-category">Agents</span>
+              <h2 class="resource-title"><a class="resource-link" href="https://claude.com/product/cowork" target="_blank" rel="noopener noreferrer">Claude Cowork</a></h2>
+              <p class="resource-desc">Draft a document or synthesize research across files and connected tools. Cowork features depend on your Claude plan.</p>
+            </div>
+            <svg class="resource-arrow" aria-hidden="true"><use href="#outbound"/></svg>
+          </article>
+
+          <article class="resource-row" data-category="agents">
+            <div class="resource-info">
+              <span class="resource-category">Agents</span>
+              <h2 class="resource-title"><a class="resource-link" href="https://gemini.google/overview/deep-research/" target="_blank" rel="noopener noreferrer">Gemini Deep Research</a></h2>
+              <p class="resource-desc">Build a research plan and draft a report with citations. Check its conclusions against the linked sources.</p>
+            </div>
+            <svg class="resource-arrow" aria-hidden="true"><use href="#outbound"/></svg>
+          </article>
+
+          <article class="resource-row" data-category="ship-software">
+            <div class="resource-info">
+              <span class="resource-category">Ship software</span>
+              <h2 class="resource-title"><a class="resource-link" href="https://github.com/features/copilot" target="_blank" rel="noopener noreferrer">GitHub Copilot</a></h2>
+              <p class="resource-desc">Get code suggestions in your editor, draft tests or ask for a review of changes in a GitHub repository.</p>
+            </div>
+            <svg class="resource-arrow" aria-hidden="true"><use href="#outbound"/></svg>
+          </article>
+
+          <article class="resource-row" data-category="ship-software">
+            <div class="resource-info">
+              <span class="resource-category">Ship software</span>
+              <h2 class="resource-title"><a class="resource-link" href="https://claude.com/product/claude-code" target="_blank" rel="noopener noreferrer">Claude Code</a></h2>
+              <p class="resource-desc">Ask a coding agent to explore a repository, edit files and run tests from the terminal or a supported editor.</p>
+            </div>
+            <svg class="resource-arrow" aria-hidden="true"><use href="#outbound"/></svg>
+          </article>
+
+          <article class="resource-row" data-category="ship-software">
+            <div class="resource-info">
+              <span class="resource-category">Ship software</span>
+              <h2 class="resource-title"><a class="resource-link" href="https://openai.com/codex/" target="_blank" rel="noopener noreferrer">OpenAI Codex</a></h2>
+              <p class="resource-desc">Navigate a codebase, make changes and run checks with a coding agent that works locally or in the cloud.</p>
+            </div>
+            <svg class="resource-arrow" aria-hidden="true"><use href="#outbound"/></svg>
+          </article>
+
+          <article class="resource-row" data-category="ship-software">
+            <div class="resource-info">
+              <span class="resource-category">Ship software</span>
+              <h2 class="resource-title"><a class="resource-link" href="https://cursor.com/" target="_blank" rel="noopener noreferrer">Cursor</a></h2>
+              <p class="resource-desc">Edit multiple files with an AI coding assistant. Review the changes and run tests before sharing a research prototype.</p>
+            </div>
+            <svg class="resource-arrow" aria-hidden="true"><use href="#outbound"/></svg>
+          </article>
+
+          <article class="resource-row" data-category="ship-software">
+            <div class="resource-info">
+              <span class="resource-category">Ship software</span>
+              <h2 class="resource-title"><a class="resource-link" href="https://lovable.dev/" target="_blank" rel="noopener noreferrer">Lovable</a></h2>
+              <p class="resource-desc">Describe a web app and build a working prototype for a club project. Use sample or synthetic data for demos.</p>
+            </div>
+            <svg class="resource-arrow" aria-hidden="true"><use href="#outbound"/></svg>
+          </article>
+
+          <article class="resource-row" data-category="visuals-decks">
+            <div class="resource-info">
+              <span class="resource-category">Visuals &amp; decks</span>
+              <h2 class="resource-title"><a class="resource-link" href="https://www.canva.com/magic-design/" target="_blank" rel="noopener noreferrer">Canva Magic Design</a></h2>
+              <p class="resource-desc">Draft an editable poster or presentation. Add your own figures, data and references before sharing academic work.</p>
+            </div>
+            <svg class="resource-arrow" aria-hidden="true"><use href="#outbound"/></svg>
+          </article>
+
+          <article class="resource-row" data-category="visuals-decks">
+            <div class="resource-info">
+              <span class="resource-category">Visuals &amp; decks</span>
+              <h2 class="resource-title"><a class="resource-link" href="https://deepmind.google/models/gemini-image/" target="_blank" rel="noopener noreferrer">Gemini Image (Nano Banana)</a></h2>
+              <p class="resource-desc">Create and edit illustrations from a text prompt. Verify anatomy, labels and other details before using an image to teach.</p>
+            </div>
+            <svg class="resource-arrow" aria-hidden="true"><use href="#outbound"/></svg>
+          </article>
+
+          <article class="resource-row" data-category="visuals-decks">
+            <div class="resource-info">
+              <span class="resource-category">Visuals &amp; decks</span>
+              <h2 class="resource-title"><a class="resource-link" href="https://gamma.app/" target="_blank" rel="noopener noreferrer">Gamma</a></h2>
+              <p class="resource-desc">Turn an outline into a journal club slide deck, then add the paper’s figures and citations.</p>
+            </div>
+            <svg class="resource-arrow" aria-hidden="true"><use href="#outbound"/></svg>
+          </article>
+
+          <article class="resource-row" data-category="visuals-decks">
+            <div class="resource-info">
+              <span class="resource-category">Visuals &amp; decks</span>
+              <h2 class="resource-title"><a class="resource-link" href="https://workspace.google.com/products/slides/?hl=en" target="_blank" rel="noopener noreferrer">Gemini in Google Slides</a></h2>
+              <p class="resource-desc">Generate slides and images within Google Slides. Features vary by Google Workspace or Google AI plan.</p>
+            </div>
+            <svg class="resource-arrow" aria-hidden="true"><use href="#outbound"/></svg>
+          </article>
+
+          <article class="resource-row" data-category="video">
+            <div class="resource-info">
+              <span class="resource-category">Video</span>
+              <h2 class="resource-title"><a class="resource-link" href="https://www.heygen.com/" target="_blank" rel="noopener noreferrer">HeyGen</a></h2>
+              <p class="resource-desc">Turn a teaching script into an avatar-led video and translate it for another audience.</p>
+            </div>
+            <svg class="resource-arrow" aria-hidden="true"><use href="#outbound"/></svg>
+          </article>
+
+          <article class="resource-row" data-category="video">
+            <div class="resource-info">
+              <span class="resource-category">Video</span>
+              <h2 class="resource-title"><a class="resource-link" href="https://deepmind.google/models/veo/" target="_blank" rel="noopener noreferrer">Google Veo</a></h2>
+              <p class="resource-desc">Create short illustrative clips with audio from text or image prompts.</p>
+            </div>
+            <svg class="resource-arrow" aria-hidden="true"><use href="#outbound"/></svg>
+          </article>
+
+          <article class="resource-row" data-category="video">
+            <div class="resource-info">
+              <span class="resource-category">Video</span>
+              <h2 class="resource-title"><a class="resource-link" href="https://runway.com/" target="_blank" rel="noopener noreferrer">Runway</a></h2>
+              <p class="resource-desc">Generate video from text or images, then edit timing, motion and style for a teaching clip.</p>
+            </div>
+            <svg class="resource-arrow" aria-hidden="true"><use href="#outbound"/></svg>
+          </article>
+
+          <article class="resource-row" data-category="speech-sound">
+            <div class="resource-info">
+              <span class="resource-category">Speech &amp; audio</span>
+              <h2 class="resource-title"><a class="resource-link" href="https://wisprflow.ai/" target="_blank" rel="noopener noreferrer">Wispr Flow</a></h2>
+              <p class="resource-desc">Dictate a draft across apps for club emails, messages or personal study notes.</p>
+            </div>
+            <svg class="resource-arrow" aria-hidden="true"><use href="#outbound"/></svg>
+          </article>
+
+          <article class="resource-row" data-category="speech-sound">
+            <div class="resource-info">
+              <span class="resource-category">Speech &amp; audio</span>
+              <h2 class="resource-title"><a class="resource-link" href="https://elevenlabs.io/" target="_blank" rel="noopener noreferrer">ElevenLabs</a></h2>
+              <p class="resource-desc">Create narration, convert text to speech or dub an educational video in another language.</p>
+            </div>
+            <svg class="resource-arrow" aria-hidden="true"><use href="#outbound"/></svg>
+          </article>
+
+          <article class="resource-row" data-category="docs-capture">
+            <div class="resource-info">
+              <span class="resource-category">Study &amp; notes</span>
+              <h2 class="resource-title"><a class="resource-link" href="https://notebook.google.com/" target="_blank" rel="noopener noreferrer">Gemini Notebook (formerly NotebookLM)</a></h2>
+              <p class="resource-desc">Ask questions about lecture notes and PDFs. Follow citations to your source text or create an Audio Overview to study.</p>
+            </div>
+            <svg class="resource-arrow" aria-hidden="true"><use href="#outbound"/></svg>
+          </article>
+
+          <article class="resource-row" data-category="docs-capture">
+            <div class="resource-info">
+              <span class="resource-category">Study &amp; notes</span>
+              <h2 class="resource-title"><a class="resource-link" href="https://www.notion.com/product/ai" target="_blank" rel="noopener noreferrer">Notion AI</a></h2>
+              <p class="resource-desc">Search your workspace, summarize reading notes and draft pages for a shared project.</p>
+            </div>
+            <svg class="resource-arrow" aria-hidden="true"><use href="#outbound"/></svg>
+          </article>
+
+          <article class="resource-row" data-category="docs-capture">
+            <div class="resource-info">
+              <span class="resource-category">Study &amp; notes</span>
+              <h2 class="resource-title"><a class="resource-link" href="https://www.granola.ai/" target="_blank" rel="noopener noreferrer">Granola</a></h2>
+              <p class="resource-desc">Transcribe meetings and summarize decisions and action items with permission from all participants.</p>
+            </div>
+            <svg class="resource-arrow" aria-hidden="true"><use href="#outbound"/></svg>
+          </article>
+
+          <article class="resource-row" data-category="prompt-quality">
+            <div class="resource-info">
+              <span class="resource-category">Prompting guides</span>
+              <h2 class="resource-title"><a class="resource-link" href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview" target="_blank" rel="noopener noreferrer">Anthropic Prompting Guide</a></h2>
+              <p class="resource-desc">Explore the official guide to writing clear instructions, examples and structured prompts for Claude.</p>
+            </div>
+            <svg class="resource-arrow" aria-hidden="true"><use href="#outbound"/></svg>
+          </article>
+
+          <article class="resource-row" data-category="prompt-quality">
+            <div class="resource-info">
+              <span class="resource-category">Prompting guides</span>
+              <h2 class="resource-title"><a class="resource-link" href="https://learn.chatgpt.com/docs/prompting" target="_blank" rel="noopener noreferrer">ChatGPT Prompting Guide</a></h2>
+              <p class="resource-desc">Practice giving ChatGPT context, specifying your desired output and refining a prompt with the official guide.</p>
+            </div>
+            <svg class="resource-arrow" aria-hidden="true"><use href="#outbound"/></svg>
+          </article>
+        </div>
+
+        <div class="library-empty" hidden>
+          <h2>No matching resources</h2>
+          <p></p>
+          <button type="button" class="reset-filters">Show all resources</button>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer class="wrap site-footer">
+    <span>Artificial Intelligence in Medicine Interest Group</span>
+    <a class="back-top" href="#home">Back to top <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V3m-8 8 8-8 8 8"/></svg></a>
   </footer>
-
-
-  <!-- ==========================================
-       JAVASCRIPT
-  =========================================== -->
-  <script>
-    // ---- NAV SCROLL EFFECT ----
-    window.addEventListener('scroll', () => {
-      const nav = document.querySelector('nav');
-      if (window.scrollY > 50) {
-        nav.style.boxShadow = '0 4px 30px rgba(0,0,0,0.4)';
-      } else {
-        nav.style.boxShadow = 'none';
-      }
-    });
-
-    // ---- CATEGORY FILTER ----
-    (function () {
-      const grid = document.getElementById('resources-grid');
-      const filterBar = document.querySelector('.category-filter');
-      if (!grid || !filterBar) return;
-
-      function applyFilter(slug) {
-        const showAll = slug === 'all';
-        grid.querySelectorAll('.resource-card').forEach((card) => {
-          const show = showAll || card.dataset.category === slug;
-          card.classList.toggle('is-hidden', !show);
-        });
-        filterBar.querySelectorAll('.filter-btn').forEach((btn) => {
-          const on = btn.dataset.filter === slug;
-          btn.classList.toggle('active', on);
-          btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-        });
-      }
-
-      filterBar.addEventListener('click', (e) => {
-        const btn = e.target.closest('.filter-btn');
-        if (!btn) return;
-        applyFilter(btn.dataset.filter || 'all');
-      });
-      filterBar.closest('.resources-toolbar').hidden = false;
-    })();
-
-    // ---- SCROLL REVEAL ----
-    if (typeof IntersectionObserver === 'function') {
-      const motionPreference = window.matchMedia('(prefers-reduced-motion: no-preference)');
-      let observer;
-
-      function updateScrollReveals() {
-        if (!motionPreference.matches) {
-          if (observer) observer.disconnect();
-          document.documentElement.classList.remove('reveal-enabled');
-          return;
-        }
-
-        observer = new IntersectionObserver((entries, revealObserver) => {
-          entries.forEach(entry => {
-            if (entry.isIntersecting) {
-              entry.target.classList.add('visible');
-              revealObserver.unobserve(entry.target);
-            }
-          });
-        }, {
-          rootMargin: '0px 0px -50px 0px'
-        });
-
-        document.querySelectorAll('.reveal:not(.visible)').forEach(el => {
-          observer.observe(el);
-        });
-        document.documentElement.classList.add('reveal-enabled');
-      }
-
-      updateScrollReveals();
-      if (typeof motionPreference.addEventListener === 'function') {
-        motionPreference.addEventListener('change', updateScrollReveals);
-      } else {
-        motionPreference.addListener(updateScrollReveals);
-      }
-    }
-  </script>
-
 </body>
 </html>

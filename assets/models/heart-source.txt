@@ -1,0 +1,31 @@
+BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International.
+https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html
+https://creativecommons.org/licenses/by/4.0/
+
+OrganUI selected and grouped the BodyParts3D 4.0 meshes, triangulated,
+reoriented and scaled them, recomputed normals, added colors and exported GLB.
+https://github.com/organui/heart-3d/blob/main/public/models/ATTRIBUTION.md
+https://github.com/organui/heart-3d/blob/main/public/models/heart.glb
+
+AIMIG fitted chamber walls and 54 coronary segments to this geometry.
+The coronary branches are swept along curved centerlines
+with varying radii. We adjusted the origins at the aorta and inferred short
+connections for eight separated segments of the left coronary tree.
+
+For the great vessels we measured additional cross-sections directly from
+the BodyParts3D 4.0 IS-A archive (99% polygon reduction).
+https://dbarchive.biosciencedbc.jp/en/bodyparts3d/data-7.html
+
+  Ascending aorta, arch and descending aorta      FJ3413 FJ3411 FJ3427
+  Brachiocephalic, carotid and subclavian arteries FJ3417 FJ3483 FJ3479
+  Pulmonary trunk, left and right arteries        FJ2966 FJ2924 FJ3019
+  Superior and inferior venae cavae               FJ3645 FJ3441
+  Right and left brachiocephalic veins            FJ3583 FJ3482
+  Right pulmonary veins                           FJ3020 FJ3040
+  Left pulmonary veins                            FJ2925 FJ2933 FJ2955 FJ2950
+
+The browser generates curved vessels with varying cross-sections from these
+measurements. We shortened the vessels around the heart, adjusted their paths
+to clear neighboring structures, blended the junctions and added open rims.
+Wall thickness, cut planes, light and motion are illustrative. This artwork
+shows selected vessels and is not a patient-specific reconstruction.

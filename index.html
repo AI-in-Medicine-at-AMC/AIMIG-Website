@@ -1,1271 +1,179 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AIMIG — Artificial Intelligence in Medicine Interest Group</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet"/>
-
-  <style>
-    /* =============================================
-       CSS VARIABLES — the color palette and fonts
-       Think of these like global settings. Change
-       one variable and it updates everywhere.
-    ============================================= */
-    :root {
-      --bg:        #050505;
-      --bg2:       #0a0a0a;
-      --bg3:       #111111;
-      --accent:    #C8102E;
-      --accent2:   #A20000;
-      --glow:      rgba(200, 16, 46, 0.15);
-      --text:      #e0e0e0;
-      --muted:     #888888;
-      --border:    rgba(255, 255, 255, 0.08);
-      --font-head: 'Inter', sans-serif;
-      --font-body: 'Space Mono', monospace;
-    }
-
-    /* =============================================
-       RESET & BASE STYLES
-       Browsers have default styles we need to
-       clear so everything looks consistent.
-    ============================================= */
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: var(--font-body);
-      font-size: 16px;
-      line-height: 1.7;
-      overflow-x: hidden;
-    }
-
-    /* =============================================
-       BACKGROUND GRID EFFECT
-       Creates the subtle drafting grid texture
-       in the background.
-    ============================================= */
-    body::before {
-      content: '';
-      position: fixed;
-      inset: 0;
-      background-image:
-        linear-gradient(var(--border) 1px, transparent 1px),
-        linear-gradient(90deg, var(--border) 1px, transparent 1px);
-      background-size: 40px 40px;
-      opacity: 0.5;
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    /* =============================================
-       NAVIGATION BAR
-       Fixed to the top so it stays visible as
-       you scroll. backdrop-filter creates the
-       frosted glass blur effect.
-    ============================================= */
-    nav {
-      position: fixed;
-      top: 0; left: 0; right: 0;
-      z-index: 100;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 1.2rem 4rem;
-      background: rgba(5, 8, 16, 0.85);
-      backdrop-filter: blur(20px);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .nav-logo {
-      font-family: var(--font-head);
-      font-weight: 700;
-      font-size: 1.1rem;
-      letter-spacing: 0.1em;
-      color: var(--text);
-      text-decoration: none;
-    }
-
-    a.nav-logo:hover {
-      color: var(--accent);
-    }
-
-    .nav-links {
-      display: flex;
-      gap: 2.5rem;
-      list-style: none;
-    }
-
-    /* The 'a' selector targets all link elements */
-    .nav-links a {
-      color: var(--muted);
-      text-decoration: none;
-      font-size: 0.85rem;
-      font-weight: 500;
-      letter-spacing: 0.1em;
-      transition: color 0.2s ease;
-      position: relative;
-    }
-
-    .nav-links a:hover {
-      color: var(--accent);
-    }
-
-    /* =============================================
-       HERO SECTION
-       The first thing visitors see. Full viewport
-       height, centered content.
-    ============================================= */
-    .hero {
-      position: relative;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      padding: 8rem 2rem 4rem;
-      overflow: hidden;
-      z-index: 1;
-    }
-
-    .hero-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      background: var(--bg3);
-      border: 1px solid var(--border);
-      padding: 0.4rem 1.2rem;
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--accent);
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      margin-bottom: 2rem;
-    }
-
-    .hero h1 {
-      font-family: var(--font-head);
-      font-size: clamp(2.5rem, 6vw, 5rem);
-      font-weight: 700;
-      line-height: 1.1;
-      letter-spacing: 0.02em;
-      margin-bottom: 1rem;
-      color: var(--text);
-    }
-
-    .hero-subtitle {
-      font-size: clamp(0.85rem, 1.5vw, 1rem);
-      color: var(--muted);
-      font-weight: 400;
-      letter-spacing: 0.05em;
-      max-width: 600px;
-      margin: 0 auto 2.5rem;
-      line-height: 1.8;
-    }
-
-    .hero-cta {
-      display: flex;
-      gap: 1.5rem;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-
-    /* Primary button style */
-    .btn-primary {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      background: var(--accent);
-      color: var(--text);
-      font-family: var(--font-body);
-      font-weight: 600;
-      font-size: 0.9rem;
-      letter-spacing: 0.05em;
-      padding: 0.85rem 2rem;
-      text-decoration: none;
-      border: 1px solid var(--accent);
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .btn-primary:hover {
-      background: var(--accent2);
-      border-color: var(--accent2);
-    }
-
-    /* Ghost/outline button style */
-    .btn-ghost {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      background: transparent;
-      color: var(--text);
-      font-family: var(--font-body);
-      font-weight: 600;
-      font-size: 0.9rem;
-      letter-spacing: 0.05em;
-      padding: 0.85rem 2rem;
-      text-decoration: none;
-      border: 1px solid var(--border);
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .btn-ghost:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    /* Stats strip below hero buttons */
-    .hero-stats {
-      display: flex;
-      gap: 4rem;
-      margin-top: 5rem;
-    }
-
-    .stat {
-      text-align: center;
-      position: relative;
-    }
-
-    .stat-number {
-      font-family: var(--font-head);
-      font-size: 2rem;
-      font-weight: 700;
-      color: var(--accent);
-    }
-
-    .stat-label {
-      font-size: 0.75rem;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.15em;
-      margin-top: 0.5rem;
-    }
-
-    /* =============================================
-       SECTION SHARED STYLES
-       All content sections share these base styles
-    ============================================= */
-    section {
-      position: relative;
-      z-index: 1;
-      padding: 7rem 2rem;
-    }
-
-    .container {
-      max-width: 1100px;
-      margin: 0 auto;
-    }
-
-    .section-label {
-      font-size: 0.75rem;
-      font-weight: 700;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin-bottom: 1rem;
-      display: inline-block;
-      border: 1px solid var(--border);
-      padding: 0.2rem 0.6rem;
-      background: var(--bg3);
-    }
-
-    .section-title {
-      font-family: var(--font-head);
-      font-size: clamp(2rem, 4vw, 3rem);
-      font-weight: 700;
-      line-height: 1.1;
-      letter-spacing: 0.05em;
-      margin-bottom: 1.5rem;
-      color: var(--text);
-      text-transform: uppercase;
-    }
-
-    .section-desc {
-      color: var(--muted);
-      font-size: 1rem;
-      max-width: 580px;
-      font-weight: 400;
-      letter-spacing: 0.05em;
-    }
-
-    /* Horizontal divider line */
-    .divider {
-      width: 100%;
-      height: 1px;
-      background: var(--border);
-      margin: 0;
-    }
-
-    /* =============================================
-       ABOUT SECTION
-    ============================================= */
-    #about {
-      background: var(--bg2);
-    }
-
-    .about-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 5rem;
-      align-items: center;
-    }
-
-    .about-pillars {
-      display: flex;
-      flex-direction: column;
-      gap: 1.5rem;
-    }
-
-    /* Each pillar card */
-    .pillar {
-      display: flex;
-      gap: 1.2rem;
-      align-items: flex-start;
-      padding: 1.5rem;
-      background: var(--bg3);
-      border: 1px solid var(--border);
-      border-radius: 0;
-      position: relative;
-    }
-
-    .pillar:hover {
-      border-color: var(--accent);
-      transform: translateX(6px);
-    }
-
-    .pillar-icon {
-      font-family: var(--font-head);
-      font-size: 1.2rem;
-      font-weight: 600;
-      color: var(--accent);
-      flex-shrink: 0;
-      width: 48px; height: 48px;
-      background: var(--bg2);
-      border: 1px solid var(--border);
-      border-radius: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .pillar-title {
-      font-family: var(--font-head);
-      font-weight: 700;
-      font-size: 1rem;
-      letter-spacing: 0.1em;
-      margin-bottom: 0.3rem;
-      color: var(--text);
-      text-transform: uppercase;
-    }
-
-    .pillar-text {
-      font-size: 0.85rem;
-      color: var(--muted);
-      line-height: 1.6;
-      letter-spacing: 0.05em;
-    }
-
-    /* =============================================
-       RESOURCES SECTION
-       Tab-based layout with animated content swap
-    ============================================= */
-    #resources {
-      background: var(--bg);
-    }
-
-    .resources-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      margin-bottom: 3rem;
-      flex-wrap: wrap;
-      gap: 2rem;
-    }
-
-    /* Tab buttons to switch resource categories */
-    .tab-group {
-      display: flex;
-      gap: 0.5rem;
-      background: var(--bg3);
-      border: 1px solid var(--border);
-      border-radius: 0;
-      padding: 0.4rem;
-    }
-
-    .tab-btn {
-      background: transparent;
-      border: 1px solid transparent;
-      color: var(--muted);
-      font-family: var(--font-body);
-      font-size: 0.85rem;
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      padding: 0.5rem 1.2rem;
-      border-radius: 0;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .tab-btn.active {
-      background: var(--accent);
-      color: var(--text);
-      border-color: var(--accent);
-    }
-
-    .tab-btn:hover:not(.active) {
-      color: var(--accent);
-      border-color: var(--border);
-      background: var(--bg2);
-    }
-
-    .tab-panel {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 1.5rem;
-    }
-
-    .tab-panel:not([hidden]) ~ .tab-panel:not([hidden]) {
-      margin-top: 2.5rem;
-    }
-
-    .learning-path-title {
-      grid-column: 1 / -1;
-      font-family: var(--font-head);
-      font-size: 1.125rem;
-    }
-
-    .tab-group[hidden], .tab-panel[hidden], .tab-panel.active > .learning-path-title {
-      display: none;
-    }
-
-    /* Individual resource cards */
-    .resource-card {
-      background: var(--bg2);
-      border: 1px solid var(--border);
-      border-radius: 0;
-      padding: 1.8rem;
-      text-decoration: none;
-      color: var(--text);
-      transition: all 0.3s ease;
-      display: flex;
-      flex-direction: column;
-      gap: 0.8rem;
-      position: relative;
-      overflow: hidden;
-    }
-
-    /* Glow sweep on hover */
-    .resource-card::before {
-      content: '';
-      position: absolute;
-      top: 0; left: -100%;
-      width: 100%; height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.02), transparent);
-      transition: left 0.5s ease;
-    }
-
-    .resource-card:hover::before { left: 100%; }
-
-    .resource-card:hover {
-      border-color: var(--accent);
-      transform: translateY(-4px);
-    }
-
-    .resource-tag {
-      display: inline-block;
-      font-size: 0.7rem;
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--text);
-      background: var(--accent);
-      border: 1px solid var(--accent);
-      padding: 0.2rem 0.7rem;
-      border-radius: 0;
-      width: fit-content;
-    }
-
-    .resource-title {
-      font-family: var(--font-head);
-      font-weight: 600;
-      font-size: 1.05rem;
-      letter-spacing: 0.05em;
-      line-height: 1.3;
-      text-transform: uppercase;
-      color: var(--text);
-    }
-
-    .resource-desc {
-      font-size: 0.85rem;
-      color: var(--muted);
-      line-height: 1.6;
-      letter-spacing: 0.05em;
-      flex: 1;
-    }
-
-    .resource-link {
-      font-size: 0.82rem;
-      color: var(--accent);
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      display: flex;
-      align-items: center;
-      gap: 0.3rem;
-    }
-
-    /* =============================================
-       EVENTS SECTION
-    ============================================= */
-    #events {
-      background: var(--bg2);
-    }
-
-    .events-list {
-      display: flex;
-      flex-direction: column;
-      gap: 1.5rem;
-      margin-top: 3rem;
-    }
-
-    .event-card {
-      display: grid;
-      grid-template-columns: auto 1fr auto;
-      gap: 2rem;
-      align-items: center;
-      padding: 2rem 2.5rem;
-      background: var(--bg3);
-      border: 1px solid var(--border);
-      border-radius: 0;
-      position: relative;
-    }
-
-    .event-card::before {
-      content: '';
-      position: absolute;
-      top: 0; left: 0;
-      width: 4px; height: 100%;
-      background: var(--border);
-      transition: background 0.3s ease;
-    }
-
-    .event-card:hover {
-      border-color: var(--accent);
-      transform: translateX(4px);
-    }
-
-    .event-card:hover::before {
-      background: var(--accent);
-    }
-
-    .event-date {
-      text-align: center;
-      min-width: 60px;
-    }
-
-    .event-date > span {
-      display: block;
-    }
-
-    .event-month {
-      font-size: 0.7rem;
-      font-weight: 600;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      color: var(--accent);
-    }
-
-    .event-day {
-      font-family: var(--font-head);
-      font-size: 2.5rem;
-      font-weight: 600;
-      line-height: 1;
-      color: var(--text);
-    }
-
-    .event-title {
-      font-family: var(--font-head);
-      font-weight: 600;
-      font-size: 1.1rem;
-      letter-spacing: 0.05em;
-      margin-bottom: 0.3rem;
-      text-transform: uppercase;
-    }
-
-    .event-meta {
-      font-size: 0.85rem;
-      color: var(--muted);
-      letter-spacing: 0.05em;
-    }
-
-    .event-badge {
-      font-size: 0.75rem;
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      padding: 0.35rem 1rem;
-      border-radius: 0;
-      white-space: nowrap;
-      text-transform: uppercase;
-    }
-
-    /* Hidden event rows kept as copy-paste templates; remove this class to show */
-    .event-card--template {
-      display: none !important;
-    }
-
-    .badge-upcoming {
-      background: rgba(200, 16, 46, 0.1);
-      border: 1px solid var(--accent);
-      color: var(--accent);
-    }
-
-    .badge-past {
-      background: rgba(128, 128, 128, 0.1);
-      border: 1px solid var(--muted);
-      color: var(--muted);
-    }
-
-    /* =============================================
-       JOIN SECTION
-    ============================================= */
-    #join {
-      background: var(--bg);
-      text-align: center;
-    }
-
-    .join-inner {
-      max-width: 640px;
-      margin: 0 auto;
-    }
-
-    .join-card {
-      margin-top: 2.5rem;
-      padding: 2rem 2.25rem;
-      background: var(--bg2);
-      border: 1px solid var(--border);
-      text-align: left;
-    }
-
-    .join-card-intro {
-      font-size: 0.88rem;
-      line-height: 1.65;
-      color: var(--muted);
-      letter-spacing: 0.03em;
-      /* Space before CTA (replaces margin that sat around .join-fields when the list was present) */
-      margin-bottom: 2rem;
-    }
-
-    .join-fields {
-      list-style: none;
-      margin: 1.35rem 0 1.85rem;
-      padding: 0;
-    }
-
-    .join-fields li {
-      position: relative;
-      padding-left: 1.35rem;
-      margin-bottom: 0.55rem;
-      font-size: 0.9rem;
-      letter-spacing: 0.04em;
-      color: var(--text);
-    }
-
-    .join-fields li:last-child { margin-bottom: 0; }
-
-    .join-fields li::before {
-      content: '';
-      position: absolute;
-      left: 0;
-      top: 0.55em;
-      width: 6px;
-      height: 1px;
-      background: var(--accent);
-    }
-
-    .join-cta {
-      width: 100%;
-      justify-content: center;
-      text-align: center;
-    }
-
-    .join-cta .join-cta-icon {
-      margin-left: 0.35em;
-    }
-
-    .join-footnote {
-      margin-top: 1.1rem;
-      font-size: 0.72rem;
-      letter-spacing: 0.06em;
-      line-height: 1.6;
-      color: var(--muted);
-      text-align: center;
-    }
-
-    /* =============================================
-       FOOTER
-    ============================================= */
-    footer {
-      position: relative;
-      z-index: 1;
-      border-top: 1px solid var(--border);
-      padding: 2.5rem 4rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 1rem;
-    }
-
-    .footer-logo {
-      font-family: var(--font-head);
-      font-weight: 700;
-      font-size: 1.1rem;
-      letter-spacing: 0.1em;
-      color: var(--text);
-    }
-
-    .footer-text {
-      font-size: 0.75rem;
-      letter-spacing: 0.1em;
-      color: var(--muted);
-    }
-
-    @media (prefers-reduced-motion: no-preference) {
-      html { scroll-behavior: smooth; }
-      nav, .pillar, .event-card { transition: all 0.3s ease; }
-
-      .hero-badge { animation: fadeUp 0.8s ease both; }
-      .hero h1 { animation: fadeUp 0.8s ease 0.1s both; }
-      .hero-subtitle { animation: fadeUp 0.8s ease 0.2s both; }
-      .hero-cta { animation: fadeUp 0.8s ease 0.3s both; }
-      .hero-stats { animation: fadeUp 0.8s ease 0.5s both; }
-      .tab-panel.active { animation: fadeUp 0.4s ease both; }
-
-      @keyframes fadeUp {
-        from { opacity: 0; transform: translateY(24px); }
-        to   { opacity: 1; transform: translateY(0); }
-      }
-
-      /* Scroll animations are enabled after the observer is ready. */
-      .reveal-enabled .reveal {
-        transition: opacity 0.7s ease, transform 0.7s ease;
-      }
-
-      .reveal-enabled .reveal:not(.visible) {
-        opacity: 0;
-        transform: translateY(30px);
-      }
-
-      .reveal-enabled .reveal-stagger > * {
-        transition: opacity 0.6s ease, transform 0.6s ease;
-      }
-
-      .reveal-enabled .reveal-stagger:not(.visible) > * {
-        opacity: 0;
-        transform: translateY(20px);
-      }
-
-      .reveal-stagger.visible > :nth-child(2) { transition-delay: 0.1s; }
-      .reveal-stagger.visible > :nth-child(3) { transition-delay: 0.2s; }
-      .reveal-stagger.visible > :nth-child(4) { transition-delay: 0.3s; }
-      .reveal-stagger.visible > :nth-child(5) { transition-delay: 0.4s; }
-    }
-
-    /* =============================================
-       RESPONSIVE — mobile adjustments
-    ============================================= */
-    @media (max-width: 768px) {
-      nav { flex-wrap: wrap; gap: 0 1rem; padding: 0.25rem 1rem; }
-      .nav-links { flex-wrap: wrap; gap: 0 0.5rem; max-width: 100%; }
-      .nav-logo, .nav-links a {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        min-width: 44px;
-        min-height: 44px;
-        padding-inline: 0.25rem;
-      }
-      a.nav-logo:hover, .nav-links a:hover { color: var(--text); }
-      a.nav-logo:focus-visible, .nav-links a:focus-visible {
-        color: var(--text);
-        outline: 2px solid currentColor;
-      }
-      .about-grid { grid-template-columns: 1fr; gap: 3rem; }
-      .event-card { grid-template-columns: 1fr; gap: 1rem; }
-      footer { flex-direction: column; text-align: center; padding: 2rem; }
-      .hero-stats { gap: 2rem; }
-    }
-  </style>
+  <meta name="description" content="Explore AI in medicine with Albany Medical College’s student-led interest group. Find events, clinical AI debates, research and hands-on learning resources.">
+  <meta name="theme-color" content="#05070b">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/aimig.png">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="assets/aimig.svg">
+  <script defer fetchpriority="high" src="sculpture.js"></script>
+  <link rel="preload" href="assets/fonts/dm-sans-regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="home.css">
+  <script defer src="site.js"></script>
+  <script defer src="home.js"></script>
 </head>
-
-<body>
-
-  <!-- ==========================================
-       NAVIGATION
-  =========================================== -->
-  <nav>
-    <a href="#home" class="nav-logo">AIMIG</a>
-    <ul class="nav-links">
-      <li><a href="#about">ABOUT</a></li>
-      <li><a href="resources.html">RESOURCES</a></li>
-      <li><a href="#events">EVENTS</a></li>
-      <li><a href="#join">JOIN</a></li>
-    </ul>
+<body id="home">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap mast-inner">
+      <a class="college" href="#home">AI in Medicine</a>
+      <nav id="main-nav" aria-label="Main">
+        <a href="#about">About</a>
+        <a href="#events">Events</a>
+        <a href="resources.html">Resources</a>
+      </nav>
+      <a class="join-link" href="#join">Join AIMIG <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+      <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="main-nav" aria-label="Menu" hidden>
+        <span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="universe" aria-hidden="true">
+    <canvas id="scene"></canvas>
+  </div>
+  <nav class="rail" aria-label="Sections">
+    <a href="#home" aria-label="01 Introduction" aria-current="location"><span>01</span></a>
+    <a href="#about" aria-label="02 About"><span>02</span></a>
+    <a href="#events" aria-label="03 Events"><span>03</span></a>
+    <a href="#join" aria-label="04 Join AIMIG"><span>04</span></a>
   </nav>
-
-
-  <!-- ==========================================
-       HERO SECTION
-  =========================================== -->
-  <section class="hero" id="home">
-    <div class="hero-badge">ALBANY MEDICAL COLLEGE</div>
-
-    <h1>
-      AI IS RESHAPING MEDICINE.
-    </h1>
-
-    <p class="hero-subtitle">
-      <span style="color: var(--accent);">AIMIG</span> — ARTIFICIAL INTELLIGENCE IN MEDICINE INTEREST GROUP.<br/>
-      BRIDGING THE GAP BETWEEN CLINICAL MEDICINE AND EMERGING TECHNOLOGY.
-    </p>
-
-    <div class="hero-cta">
-      <a href="#join" class="btn-primary">JOIN THE GROUP</a>
-      <a href="resources.html" class="btn-ghost">EXPLORE RESOURCES</a>
-    </div>
-
-    <div class="hero-stats">
-      <div class="stat">
-        <div class="stat-number">120+</div>
-        <div class="stat-label">MEMBERS</div>
-      </div>
-      <div class="stat">
-        <div class="stat-number">03</div>
-        <div class="stat-label">FOCUS AREAS</div>
-      </div>
-      <div class="stat">
-        <div class="stat-number">INF</div>
-        <div class="stat-label">CAPACITY</div>
-      </div>
-    </div>
-  </section>
-
-  <div class="divider"></div>
-
-
-  <!-- ==========================================
-       ABOUT SECTION
-  =========================================== -->
-  <section id="about">
-    <div class="container">
-      <div class="about-grid">
-
-        <div class="reveal">
-          <p class="section-label">Who We Are</p>
-          <h2 class="section-title">Medicine meets machine intelligence.</h2>
-          <p class="section-desc">
-            AIMIG is Albany Medical College's student-led organization dedicated to exploring the intersection of artificial intelligence and clinical medicine. We believe every future physician should understand the tools reshaping healthcare.
-          </p>
-          <br/>
-          <p class="section-desc">
-            Whether you want to <strong style="color:var(--text)">understand AI</strong>, apply it clinically, or <strong style="color:var(--text)">build with it</strong> — this is your starting point.
-          </p>
-        </div>
-
-        <div class="about-pillars reveal-stagger">
-          <div class="pillar">
-            <div class="pillar-icon">01</div>
-            <div>
-              <div class="pillar-title">Clinical Understanding</div>
-              <div class="pillar-text">Learn how AI is being used in diagnostics, imaging, pathology, and patient care right now.</div>
-            </div>
-          </div>
-          <div class="pillar">
-            <div class="pillar-icon">02</div>
-            <div>
-              <div class="pillar-title">Critical Thinking</div>
-              <div class="pillar-text">Understand the limitations, biases, and ethical challenges of AI in medicine — not just the hype.</div>
-            </div>
-          </div>
-          <div class="pillar">
-            <div class="pillar-icon">03</div>
-            <div>
-              <div class="pillar-title">Hands-On Building</div>
-              <div class="pillar-text">For those who want to go deeper — workshops, coding sessions, and research opportunities.</div>
-            </div>
-          </div>
-        </div>
-
-      </div>
-    </div>
-  </section>
-
-  <div class="divider"></div>
-
-
-  <!-- ==========================================
-       RESOURCES SECTION
-  =========================================== -->
-  <section id="resources">
-    <div class="container">
-      <div class="resources-header reveal">
-        <div>
-          <p class="section-label">Learning Hub</p>
-          <h2 class="section-title">Start wherever you are.</h2>
-        </div>
-        <div class="tab-group" hidden>
-          <button class="tab-btn active" aria-pressed="true" aria-controls="tab-beginner">Beginner</button>
-          <button class="tab-btn" aria-pressed="false" aria-controls="tab-clinical">Clinical</button>
-          <button class="tab-btn" aria-pressed="false" aria-controls="tab-build">Build</button>
-        </div>
-      </div>
-
-      <!-- BEGINNER TAB -->
-      <div class="tab-panel" id="tab-beginner">
-        <h3 class="learning-path-title">Beginner</h3>
-        <a href="https://www.youtube.com/watch?v=aircAruvnKk" target="_blank" class="resource-card">
-          <span class="resource-tag">Video</span>
-          <div class="resource-title">But what is a neural network?</div>
-          <div class="resource-desc">3Blue1Brown's legendary visual explanation of how neural networks actually work. No math required. The best starting point on the internet.</div>
-          <div class="resource-link">Watch on YouTube →</div>
-        </a>
-        <a href="https://www.coursera.org/learn/ai-for-everyone" target="_blank" class="resource-card">
-          <span class="resource-tag">Course</span>
-          <div class="resource-title">AI For Everyone — Andrew Ng</div>
-          <div class="resource-desc">A non-technical course designed for people who work with AI, not just engineers. Perfect for future clinicians. Free preview available. Full access may require payment.</div>
-          <div class="resource-link">Start on Coursera →</div>
-        </a>
-        <a href="https://www.nejm.org/doi/full/10.1056/NEJMra1814259" target="_blank" class="resource-card">
-          <span class="resource-tag">Reading</span>
-          <div class="resource-title">NEJM: AI in Medicine Overview</div>
-          <div class="resource-desc">A foundational review article from the New England Journal of Medicine on how machine learning is being applied across clinical medicine.</div>
-          <div class="resource-link">Read Article →</div>
-        </a>
-        <a href="https://claude.ai" target="_blank" class="resource-card">
-          <span class="resource-tag">Tool</span>
-          <div class="resource-title">Try Claude — AI Assistant</div>
-          <div class="resource-desc">The most capable AI assistant for complex reasoning. Use it to explain medical concepts, study, research, and explore how AI handles clinical questions.</div>
-          <div class="resource-link">Open Claude →</div>
-        </a>
-      </div>
-
-      <!-- CLINICAL TAB -->
-      <div class="tab-panel" id="tab-clinical">
-        <h3 class="learning-path-title">Clinical</h3>
-        <a href="https://www.fda.gov/medical-devices/artificial-intelligence-enabled-medical-devices/list-artificial-intelligence-enabled-medical-devices" target="_blank" class="resource-card">
-          <span class="resource-tag">FDA</span>
-          <div class="resource-title">FDA-Authorized AI Medical Devices</div>
-          <div class="resource-desc">The official FDA list of AI/ML-enabled medical devices authorized for marketing in the United States. Covers radiology, cardiology, pathology, and more.</div>
-          <div class="resource-link">View FDA Database →</div>
-        </a>
-        <a href="https://pubmed.ncbi.nlm.nih.gov/29846502/" target="_blank" class="resource-card">
-          <span class="resource-tag">Research</span>
-          <div class="resource-title">AI vs. Dermatologists in Skin Cancer</div>
-          <div class="resource-desc">A 2018 Annals of Oncology study compared a deep learning model with 58 dermatologists. On dermoscopic images alone, the model detected melanoma with higher specificity at the dermatologists' average sensitivity.</div>
-          <div class="resource-link">Read Paper →</div>
-        </a>
-        <a href="https://stanfordmlgroup.github.io/projects/chexnet/" target="_blank" class="resource-card">
-          <span class="resource-tag">Radiology</span>
-          <div class="resource-title">CheXNet — AI Chest X-Ray Reading</div>
-          <div class="resource-desc">On a test set of 420 frontal chest X-rays, CheXNet's F1 score for pneumonia detection exceeded the average F1 score of four Stanford radiologists.</div>
-          <div class="resource-link">Explore Project →</div>
-        </a>
-        <a href="https://pubmed.ncbi.nlm.nih.gov/31649194/" target="_blank" class="resource-card">
-          <span class="resource-tag">Ethics</span>
-          <div class="resource-title">Dissecting Racial Bias in AI</div>
-          <div class="resource-desc">A 2019 Science study found that using healthcare spending as a proxy for medical need led an algorithm to underestimate Black patients' needs compared with White patients. Essential reading for every future physician.</div>
-          <div class="resource-link">Read Paper →</div>
-        </a>
-      </div>
-
-      <!-- BUILD TAB -->
-      <div class="tab-panel" id="tab-build">
-        <h3 class="learning-path-title">Build</h3>
-        <a href="https://colab.research.google.com" target="_blank" class="resource-card">
-          <span class="resource-tag">Tool</span>
-          <div class="resource-title">Google Colab</div>
-          <div class="resource-desc">Free cloud-based Python environment that runs in your browser. No installation needed. Start writing and running real code in minutes.</div>
-          <div class="resource-link">Open Colab →</div>
-        </a>
-        <a href="https://www.kaggle.com/learn/python" target="_blank" class="resource-card">
-          <span class="resource-tag">Course</span>
-          <div class="resource-title">Python for Beginners — Kaggle</div>
-          <div class="resource-desc">A free, practical Python course specifically designed for data science. Learn the exact skills used to build medical AI models from scratch.</div>
-          <div class="resource-link">Start Learning →</div>
-        </a>
-        <a href="https://teachablemachine.withgoogle.com" target="_blank" class="resource-card">
-          <span class="resource-tag">Interactive</span>
-          <div class="resource-title">Google Teachable Machine</div>
-          <div class="resource-desc">Train a real image classification model in your browser with zero code. Upload images, train, and test — a perfect first hands-on AI experience.</div>
-          <div class="resource-link">Try It Now →</div>
-        </a>
-        <a href="https://huggingface.co/models?pipeline_tag=text-classification&sort=trending" target="_blank" class="resource-card">
-          <span class="resource-tag">Platform</span>
-          <div class="resource-title">Hugging Face — Model Hub</div>
-          <div class="resource-desc">The GitHub of AI models. Thousands of pre-built models including medical NLP, clinical note analysis, and biomedical text classification.</div>
-          <div class="resource-link">Explore Models →</div>
-        </a>
-      </div>
-
-    </div>
-  </section>
-
-  <div class="divider"></div>
-
-
-  <!-- ==========================================
-       EVENTS SECTION
-  =========================================== -->
-  <section id="events">
-    <div class="container">
-      <div class="reveal">
-        <p class="section-label">Events</p>
-        <h2 class="section-title">Where the learning happens.</h2>
-      </div>
-
-      <div class="events-list reveal-stagger">
-        <div class="event-card">
-          <time class="event-date" datetime="2026-12-10">
-            <span class="event-month">DEC</span>
-            <span class="event-day">10</span>
-          </time>
-          <div>
-            <div class="event-title">Discussion and Dinner Session</div>
-            <div class="event-meta">📍 MS-101, Albany Medical College &nbsp;·&nbsp; 6:00–7:00 PM &nbsp;·&nbsp; Open to all students and faculty</div>
-          </div>
-          <span class="event-badge" hidden></span>
-        </div>
-
-        <div class="event-card">
-          <time class="event-date" datetime="2026-12-03">
-            <span class="event-month">DEC</span>
-            <span class="event-day">3</span>
-          </time>
-          <div>
-            <div class="event-title">AI in Medicine Conference — Albany Medical College &amp; UAlbany</div>
-            <div class="event-meta">📍 MS-169 and Neil Hellman Lobby, Albany Medical College &nbsp;·&nbsp; 9:00 AM–1:00 PM &nbsp;·&nbsp; Invitation only</div>
-          </div>
-          <span class="event-badge" hidden></span>
-        </div>
-
-        <div class="event-card">
-          <time class="event-date" datetime="2026-11-03">
-            <span class="event-month">NOV</span>
-            <span class="event-day">3</span>
-          </time>
-          <div>
-            <div class="event-title">How LLMs Work and How to Use Them</div>
-            <div class="event-meta">📍 J-305, Albany Medical College &nbsp;·&nbsp; 5:00–6:00 PM &nbsp;·&nbsp; Open to all students and faculty</div>
-          </div>
-          <span class="event-badge" hidden></span>
-        </div>
-
-        <div class="event-card">
-          <time class="event-date" datetime="2026-10-01">
-            <span class="event-month">OCT</span>
-            <span class="event-day">1</span>
-          </time>
-          <div>
-            <div class="event-title">AI in Medicine Conference</div>
-            <div class="event-meta">📍 ME-700, Albany Medical College &nbsp;·&nbsp; 4:00–8:00 PM &nbsp;·&nbsp; Open to all students and faculty</div>
-          </div>
-          <span class="event-badge" hidden></span>
-        </div>
-
-        <!-- Copy a template for a new event. Set datetime to the Albany date (YYYY-MM-DD),
-             update the displayed month, day and details, then remove event-card--template. -->
-        <div class="event-card event-card--template">
-          <time class="event-date" datetime="05-08">
-            <span class="event-month">MAY</span>
-            <span class="event-day">08</span>
-          </time>
-          <div>
-            <div class="event-title">Workshop: Your First AI Model — No Code Required</div>
-            <div class="event-meta">📍 Albany Medical College &nbsp;·&nbsp; 5:30 PM &nbsp;·&nbsp; Bring your laptop</div>
-          </div>
-          <span class="event-badge" hidden></span>
-        </div>
-
-        <div class="event-card event-card--template">
-          <time class="event-date" datetime="05-22">
-            <span class="event-month">MAY</span>
-            <span class="event-day">22</span>
-          </time>
-          <div>
-            <div class="event-title">Journal Club: AI Bias in Clinical Algorithms</div>
-            <div class="event-meta">📍 Albany Medical College &nbsp;·&nbsp; 6:00 PM &nbsp;·&nbsp; Paper distributed in advance</div>
-          </div>
-          <span class="event-badge" hidden></span>
-        </div>
-
-      </div>
-    </div>
-  </section>
-
-  <div class="divider"></div>
-
-
-  <!-- ==========================================
-       JOIN SECTION
-  =========================================== -->
-  <section id="join">
-    <div class="container">
-      <div class="join-inner reveal">
-        <p class="section-label">Get Involved</p>
-        <h2 class="section-title">Be part of what's next.</h2>
-        <p class="section-desc" style="margin: 0 auto;">
-          Whether you're a first-year with zero coding experience or an MS4 with research under your belt — there's a place for you in AIMIG.
+  <main id="main">
+    <section class="chapter hero" data-stage="0" aria-labelledby="headline">
+      <div class="rotate" role="group" aria-label="Rotate the head with the left and right arrow keys. Press Enter to reset." tabindex="0"></div>
+      <div class="copy">
+        <p class="eyebrow">
+          <svg class="trace" viewBox="0 0 78 30" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path d="M0 16h15l5-6 5 6h6l5 11 6-25 6 19 4-5h7l4-4 4 4h11"/>
+          </svg>
+          Albany Medical College
         </p>
+        <h1 id="headline">AI <em>in</em><br>Medicine</h1>
+        <p class="lead">We’re AIMIG, a community of medical students exploring how artificial intelligence is changing patient care.</p>
+        <a class="explore" href="#about"><span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></span> Scroll to explore</a>
+      </div>
+    </section>
 
-        <div class="join-card">
-          <p class="join-card-intro">
-            Add yourself to the official AIMIG mailing list. The form asks for your name, Albany Med email, and class year.
-          </p>
-          <a
-            class="btn-primary join-cta"
-            href="https://forms.gle/BXPsWzk3oQcZoPoi8"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Join the mailing list<span class="join-cta-icon" aria-hidden="true">↗</span>
-          </a>
-          <p class="join-footnote">Opens Google Forms in a new tab.</p>
+    <section class="chapter about reverse" data-stage="1" id="about" aria-labelledby="about-heading">
+      <div class="rotate" role="group" aria-label="Rotate the brain with the left and right arrow keys. Press Enter to reset." tabindex="0"></div>
+      <div class="copy">
+        <p class="eyebrow">02 &nbsp; / &nbsp; About AIMIG</p>
+        <h2 id="about-heading">Who makes<br>the <em>call?</em></h2>
+        <p class="lead">We’re the Artificial Intelligence in Medicine Interest Group at Albany Medical College. More than 120 members meet to read studies, build models, and debate what we should ask of them.</p>
+        <div class="discussion">
+        <p class="question" aria-live="polite">Is there a clinical decision AI should never make?</p>
+        <div class="debate-actions">
+          <button class="round shuffle" type="button" aria-label="Shuffle discussion question" title="Shuffle question" hidden><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h2c5 0 8 12 13 12h3m-3-3 3 3-3 3M3 18h2c2.5 0 3.5-2 4.5-3.3m5-5.5C16 7 17 6 19 6h2m-3-3 3 3-3 3"/></svg></button>
+          <a class="text-link" href="second-opinion/#q/13" target="_blank" rel="noopener">Explore the debate <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+        </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
+    <section class="chapter events" data-stage="2" id="events" aria-labelledby="events-title">
+      <div class="rotate" role="group" aria-label="Rotate the heart with the left and right arrow keys. Press Enter to reset." tabindex="0"></div>
+      <div class="copy">
+        <p class="eyebrow">03 &nbsp; / &nbsp; On campus</p>
+        <h2 id="events-title">Events</h2>
+        <div class="schedule">
+          <!-- Keep events newest first. Use the Albany calendar date for datetime. -->
+          <details class="event">
+            <summary>
+              <time datetime="2026-12-10">Dec 10<span>2026</span></time>
+              <span class="event-name">Discussion and Dinner Session</span>
+              <span class="event-status label" hidden></span>
+              <span class="expand" aria-hidden="true"></span>
+            </summary>
+            <div class="event-details">
+              <p>6:00–7:00 PM ET</p>
+              <p>MS-101, Albany Medical College</p>
+              <p>Open to all students and faculty</p>
+            </div>
+          </details>
+          <details class="event">
+            <summary>
+              <time datetime="2026-12-03">Dec 03<span>2026</span></time>
+              <span class="event-name">AI in Medicine Conference<small>Albany Medical College &amp; UAlbany</small></span>
+              <span class="event-status label" hidden></span>
+              <span class="expand" aria-hidden="true"></span>
+            </summary>
+            <div class="event-details">
+              <p>9:00 AM–1:00 PM ET</p>
+              <p>MS-169 and Neil Hellman Lobby, Albany Medical College</p>
+              <p>Invitation only</p>
+            </div>
+          </details>
+          <details class="event">
+            <summary>
+              <time datetime="2026-11-03">Nov 03<span>2026</span></time>
+              <span class="event-name">How LLMs Work and How to Use Them</span>
+              <span class="event-status label" hidden></span>
+              <span class="expand" aria-hidden="true"></span>
+            </summary>
+            <div class="event-details">
+              <p>5:00–6:00 PM ET</p>
+              <p>J-305, Albany Medical College</p>
+              <p>Open to all students and faculty</p>
+            </div>
+          </details>
+          <details class="event">
+            <summary>
+              <time datetime="2026-10-01">Oct 01<span>2026</span></time>
+              <span class="event-name">AI in Medicine Conference</span>
+              <span class="event-status label" hidden></span>
+              <span class="expand" aria-hidden="true"></span>
+            </summary>
+            <div class="event-details">
+              <p>4:00–8:00 PM ET</p>
+              <p>ME-700, Albany Medical College</p>
+              <p>Open to all students and faculty</p>
+            </div>
+          </details>
+        </div>
+        <a class="text-link" href="#join">Get event updates <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></a>
+      </div>
+    </section>
 
-  <!-- ==========================================
-       FOOTER
-  =========================================== -->
-  <footer>
-    <div class="footer-logo">AIMIG</div>
-    <div class="footer-text">ARTIFICIAL INTELLIGENCE IN MEDICINE INTEREST GROUP · ALBANY MEDICAL COLLEGE · 2026</div>
+    <section class="chapter join reverse" data-stage="3" id="join" aria-labelledby="join-title">
+      <div class="rotate" role="group" aria-label="Rotate the double helix with the left and right arrow keys. Press Enter to reset." tabindex="0"></div>
+      <div class="copy">
+        <p class="eyebrow">04 &nbsp; / &nbsp; Albany Medical College</p>
+        <h2 id="join-title">Join <em>AIMIG.</em></h2>
+        <p class="lead">Get invitations to our discussions, conferences, and hands-on sessions. All experience levels are welcome.</p>
+        <a class="button" href="https://forms.gle/BXPsWzk3oQcZoPoi8" target="_blank" rel="noopener noreferrer">Join the mailing list <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+        <p class="fineprint">Use your Albany Med email and class year.</p>
+        <div class="paths" id="resources">
+          <a class="text-link" href="resources.html">Resource library <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></a>
+          <div>
+            <a id="tab-beginner" href="resources.html?category=beginner">AI basics</a>
+            <a id="tab-clinical" href="resources.html?category=clinical">Clinical studies</a>
+            <a id="tab-build" href="resources.html?category=build">Build a model</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="instruments wrap" aria-label="3D model controls">
+    <button type="button" id="credits" aria-label="Model credits" title="Model credits" aria-haspopup="dialog">i</button>
+    <span class="rotate-tip">
+      <svg viewBox="0 0 28 18" width="27" height="18" fill="none" stroke="currentColor" stroke-linejoin="round" aria-hidden="true"><path d="M15 15c7.1 0 12-2.7 12-6S21.2 3 14 3 1 5.7 1 9c0 2.5 3.3 4.7 8.7 5.6M7 11l3 3.8L6 17"/></svg>
+      Drag to rotate
+    </span>
+    <button type="button" id="motion" aria-label="Pause animation"><span></span></button>
   </footer>
-
-
-  <!-- ==========================================
-       JAVASCRIPT
-       1. Tab switching for resources
-       2. Scroll reveal animations
-       3. Nav scroll shadow
-       4. Event status badges
-  =========================================== -->
-  <script>
-    // ---- 1. TAB SWITCHING ----
-    const tabGroup = document.querySelector('#resources .tab-group');
-    const tabButtons = tabGroup.querySelectorAll('.tab-btn');
-
-    function selectTab(selectedButton) {
-      tabButtons.forEach(button => {
-        const selected = button === selectedButton;
-        const panel = document.getElementById(button.getAttribute('aria-controls'));
-
-        button.classList.toggle('active', selected);
-        button.setAttribute('aria-pressed', String(selected));
-        panel.hidden = !selected;
-        panel.classList.toggle('active', selected);
-      });
-    }
-
-    tabButtons.forEach(button => {
-      button.addEventListener('click', () => selectTab(button));
-    });
-    selectTab(tabGroup.querySelector('.tab-btn.active'));
-    tabGroup.hidden = false;
-
-    // ---- 2. SCROLL REVEAL ----
-    if (typeof IntersectionObserver === 'function') {
-      const motionPreference = window.matchMedia('(prefers-reduced-motion: no-preference)');
-      let observer;
-
-      function updateScrollReveals() {
-        if (!motionPreference.matches) {
-          if (observer) observer.disconnect();
-          document.documentElement.classList.remove('reveal-enabled');
-          return;
-        }
-
-        observer = new IntersectionObserver((entries, revealObserver) => {
-          entries.forEach(entry => {
-            if (entry.isIntersecting) {
-              entry.target.classList.add('visible');
-              revealObserver.unobserve(entry.target);
-            }
-          });
-        }, {
-          rootMargin: '0px 0px -50px 0px'
-        });
-
-        document.querySelectorAll('.reveal:not(.visible), .reveal-stagger:not(.visible)').forEach(el => {
-          observer.observe(el);
-        });
-        document.documentElement.classList.add('reveal-enabled');
-      }
-
-      updateScrollReveals();
-      if (typeof motionPreference.addEventListener === 'function') {
-        motionPreference.addEventListener('change', updateScrollReveals);
-      } else {
-        motionPreference.addListener(updateScrollReveals);
-      }
-    }
-
-    // ---- 3. NAV SCROLL EFFECT ----
-    // Adds a subtle shadow to the nav when scrolled
-    window.addEventListener('scroll', () => {
-      const nav = document.querySelector('nav');
-      if (window.scrollY > 50) {
-        nav.style.boxShadow = '0 4px 30px rgba(0,0,0,0.4)';
-      } else {
-        nav.style.boxShadow = 'none';
-      }
-    });
-
-    // ---- 4. EVENT STATUS BADGES ----
-    const eventDateFormatter = new Intl.DateTimeFormat('en-US', {
-      timeZone: 'America/New_York',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit'
-    });
-
-    function updateEventBadges() {
-      const { year, month, day } = Object.fromEntries(
-        eventDateFormatter.formatToParts(Date.now()).map(({ type, value }) => [type, value])
-      );
-      const today = `${year}-${month}-${day}`;
-
-      document.querySelectorAll('#events .event-card:not(.event-card--template)').forEach(card => {
-        const eventDate = card.querySelector('time.event-date')?.dateTime;
-        const badge = card.querySelector('.event-badge');
-        if (!badge || !/^\d{4}-\d{2}-\d{2}$/.test(eventDate)) return;
-
-        const isPast = eventDate < today;
-        badge.textContent = isPast ? 'Past' : 'Upcoming';
-        badge.classList.toggle('badge-past', isPast);
-        badge.classList.toggle('badge-upcoming', !isPast);
-        badge.hidden = false;
-      });
-    }
-
-    function scheduleEventBadgeUpdates() {
-      // Albany's midnight falls on a UTC minute boundary.
-      setTimeout(scheduleEventBadgeUpdates, 60_000 - (Date.now() % 60_000));
-      updateEventBadges();
-    }
-
-    scheduleEventBadgeUpdates();
-    window.addEventListener('pageshow', updateEventBadges);
-    document.addEventListener('visibilitychange', updateEventBadges);
-  </script>
-
+  <dialog id="attribution" aria-labelledby="model-title">
+    <form method="dialog"><button type="submit" aria-label="Close">&times;</button></form>
+    <h2 id="model-title">Model credits</h2>
+    <p>These interactive sculptures are artistic interpretations. Their colors and movement are illustrative.</p>
+    <ul>
+      <li><a href="assets/models/head-source.txt">Infinite, 3D Head Scan</a> by Lee Perry-Smith, CC BY 3.0</li>
+      <li>Cortical folds adapted from <a href="assets/models/brain-source.txt">FreeSurfer fsaverage</a> via TemplateFlow</li>
+      <li>Brainstem and cerebellum adapted from <a href="assets/models/brain-source.txt">Brain AS</a> by AgnieszkaStarostecka, CC BY 4.0</li>
+      <li><a href="assets/models/heart-source.txt">BodyParts3D</a> © The Database Center for Life Science, including OrganUI adaptations, CC BY 4.0</li>
+      <li>Double helix modeled in code by AIMIG</li>
+    </ul>
+  </dialog>
 </body>
 </html>
